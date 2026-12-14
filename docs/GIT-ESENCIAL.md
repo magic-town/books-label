@@ -16,86 +16,29 @@ git config --global user.email "brillantehogar2024@gmail.com"
 
 ---
 
-## 0. SYNC — Flujo diario simplificado (recomendado)
+## 0. SYNC — Flujo diario (recomendado)
 
-Un solo comando reemplaza el pull de inicio y el push de cierre.
-
-### Instalación (una sola vez, desde el repo)
-
-```bash
-cd ~/books-label
-
-cat > sync.sh << 'EOF'
-#!/bin/bash
-echo "⬇️  Bajando cambios..."
-git pull
-
-if [ $? -ne 0 ]; then
-  echo "⚠️  Conflicto al bajar. Resuélvelo antes de continuar."
-  exit 1
-fi
-
-git add -A
-git diff --cached --quiet && echo "✅ Sin cambios locales." && exit 0
-
-MSG=$(git diff --cached --name-only | head -5 | tr '\n' ', ' | sed 's/,$//')
-git commit -m "sync $(date '+%Y-%m-%d %H:%M') | $MSG"
-git push
-echo "✅ Cambios subidos."
-EOF
-
-chmod +x sync.sh
-git add sync.sh
-git commit -m "agrega script de sincronización"
-git push https://magic-town@github.com/magic-town/books-label.git main
-```
-
-> La otra máquina recibe el script la próxima vez que haga pull.
-
-### ⭐ Uso diario
+Un solo comando reemplaza el pull de inicio y el push de cierre. El script ya está en el repo: [`sync.sh`](.bash sync.sh).
 
 ```bash
 cd ~/books-label && bash sync.sh
 ```
 
-Ejecutar **al iniciar** y **al terminar** cada sesión de trabajo.
-El commit generado muestra fecha, hora y archivos modificados. Por ejemplo:
+Ejecutar **al iniciar** y **al terminar** cada sesión de trabajo. El script:
+
+1. Guarda en un commit todo lo que cambiaste en esta máquina.
+2. Baja los cambios de la otra máquina. Si los dos cambiaron lo mismo, se queda automáticamente con la versión de Sonia (`envy`), sin preguntar.
+3. Sube todo a GitHub.
+
+No hay nada que resolver a mano. Si aparece **❌ Sin conexión con GitHub**, no se perdió nada: revisa el internet y vuelve a correr `bash sync.sh`.
+
+> **Extracciones de Fase 1:** para no pisar la tabla de la otra máquina, corre `bash sync.sh` justo antes de extraer y justo después de terminar.
+
+Lo que debes ver al final si todo está en orden:
 
 ```
-sync 2026-03-09 14:32 | docs/CHECKLIST.md, scripts/etiquetas.py
+✅ Sync completado.
 ```
-
-Inmediatamente después ejecuta:
-
-```bash
-git status
-```
-
-Lo que debes ver si todo está en orden:
-
-```
-On branch main
-Your branch is up to date with 'origin/main'.
-
-nothing to commit, working tree clean
-```
-
-Si ves ese mensaje, estás sincronizada. Puedes trabajar.
-
----
-
-### ⚠️ Plan de contingencia — se te olvidó hacer sync al inicio o al final
-
-Si ya hiciste cambios en `books-label` y no ejecutaste `sync.sh` al principio, no pasa nada. Haz esto primero antes de seguir:
-
-```bash
-cd ~/books-label
-git add -A
-git commit -m "wip: guardando cambios antes de sincronizar"
-bash sync.sh
-```
-
-Eso guarda todo lo que tienes, baja los cambios del repo y sube los tuyos. Después sigue trabajando normal.
 
 ---
 

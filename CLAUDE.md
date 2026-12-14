@@ -1,3 +1,52 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+---
+
+## Guía técnica (para Claude)
+
+El proyecto, su documentación y sus mensajes de log están en español; mantener ese idioma en código, configs y docs.
+
+### Comandos
+
+Siempre desde la raíz del repo, con el venv activado (`.vscode/settings.json` ya lo apunta):
+
+```bash
+source venv_catalogo/bin/activate
+pip install -r requirements.txt          # dependencias Python
+
+# Fase 1 — extraer lista de precios del proveedor
+python3 fase_1/extraer_price.py --config fase_1/config/config_price.json
+python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
+
+# Fase 2 — etiquetar catálogo (usar una copia de config_base.json por catálogo)
+python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo>.json
+```
+
+- Dependencias de sistema: `tesseract-ocr` (+`tesseract-ocr-spa`), `poppler-utils`, `ghostscript` (ver `fase_2/docs/SETUP.md`). El hardware de Sonia es un i5 Ivy Bridge sin AVX2: **no introducir PyTorch/EasyOCR** ni dependencias que requieran AVX2.
+- No hay tests, linter ni build. La validación es por corrida real: en Fase 1, las métricas de registros por página y `desviacion_alerta`; en Fase 2, el semáforo de tasa de etiquetado (verde ≥85 %, amarillo 65–84 %, rojo <65 %). Para iterar rápido en Fase 2 usar `"paginas_prueba": N` y `"ocr_doble_pasada": false`.
+- Los comandos del "Inicio rápido" de `README.md` (`scripts/`, `configs/`) están desactualizados; las rutas vigentes son `fase_1/` y `fase_2/`. La guía operativa real es `docs/CHECKLIST.md`.
+- `sync.sh` hace `git add -A` y commit, luego `git pull` de `origin/main` y `git push origin main`. Cualquier conflicto se resuelve con la versión de la máquina de Sonia (`SONIA_HOST=envy`) sin detenerse, porque Sonia no resuelve conflictos; lo descartado queda en el commit que nombra el mensaje `conflictos a favor de envy`. No ejecutarlo sin que el usuario lo pida.
+
+### Arquitectura
+
+Pipeline en fases, cada una un script autónomo dirigido por un JSON (`--config`); los valores de negocio viven en el JSON, no en el código.
+
+**Fase 1** (`fase_1/extraer_<proveedor>.py`): un script por proveedor, misma forma (`Extractor<X>` lee el PDF con `pdfplumber` por coordenadas de columnas calibradas desde el encabezado → `Procesador<X>` orquesta y escribe). Las tablas de incremento de precio (`TABLA_INCREMENTOS`, `TABLA_INCREMENTOS_IMPORTADOS`) están en el código de cada extractor; el flag `marcar_importados` del JSON elige cuál. Produce dos salidas:
+- `fase_1/salida/tabla_<proveedor>.xlsx` — acumulativa (append por corrida, pestaña por proveedor). Una corrida parcial seguida de una exitosa genera duplicados.
+- `fase_2/precios/<nombre>.xlsx` — la lista que consume Fase 2 (el nombre sale de `excel_output`).
+
+Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcionan sin importar dónde esté clonado el repo. `pdf_input` del JSON se resuelve relativo a `fase_1/`; de `excel_output` solo se usa el nombre del archivo.
+
+**Fase 2** (`fase_2/catalogo_base.py`): clase única `EtiquetadorCatalogo`; `marcar()` es la única entrada pública. Todas las rutas del JSON (`pdf_input`, `excel_input`, `pdf_output`, `logo_path`, `presentaciones[].path`) se resuelven relativas a `fase_2/`. Por página: pdf2image → preprocesado Pillow → Tesseract (+ pasada invertida opcional, fusionada en `_fusionar_tokens`) → reconstrucción de tokens partidos → `_buscar_id` (exacto → ventana deslizante) → capa ReportLab fusionada con PyPDF2 → normalización con Ghostscript. Los logs solo van a consola. La variación por proveedor está concentrada en `_build_id_pattern`, `_extraer_id_candidato` y `_reconstruir_tokens` según `id_proveedor` (`PS`, `Pakar`, `Cklass`, `Otro`). Resumen técnico de ambas fases en `fase_2/docs/ARQUITECTURA.md`. En producción: Price Shoes y Pakar; Cklass y Fase 3 están pendientes.
+
+**Paneles HTML** (`fase_2/config/configurador.html`, `fase_1/config/archivo/panel_extraer_campos.html`): Sonia los usa para generar el JSON y lo pega en el config. Si se agrega o renombra una clave del JSON, actualizar también el configurador y `docs/CHECKLIST.md`.
+
+**Datos**: PDFs y `diagnosticos/` están en `.gitignore`; `fase_1/salida/tabla_*.xlsx` sí se versiona a propósito (se comparte entre máquinas vía `sync.sh`); los subdirectorios `archivo/` son el respaldo manual de configs y listas ya usadas (ver `MANTENIMIENTO_CLEANING` abajo y `docs/MANTENIMIENTO.md`).
+
+---
+
 # books-label — Alcance y visión del proyecto
 
 **Versión 1.2 — Marzo 2026**
@@ -21,7 +70,7 @@ Una situación que no se ha logrado concretar es la automatización de los fiche
 El proyecto está estructurado en tres fases en distintos estados de madurez:
 
 **Fase 1 — Extracción de datos del proveedor**
-Módulo testeado y funcional. Esta sujeto a los formatos `pdf` de los proveedores, pero eso esta fuera de la capa de nuestro desarrollo. Si el proveedor edita sus listas de precios, nosotros ajustamos. Aún no esta definido `MANTENIMIENTO_CLEANING` para `../fase_1/lista_cruda/*`y la tabla unica `../fase_!/salida/base_precios.xlsx`.
+Módulo testeado y funcional. Esta sujeto a los formatos `pdf` de los proveedores, pero eso esta fuera de la capa de nuestro desarrollo. Si el proveedor edita sus listas de precios, nosotros ajustamos. Aún no esta definido `MANTENIMIENTO_CLEANING` para `../fase_1/lista_cruda/*`y la tabla unica `fase_1/salida/tabla_<proveedor>.xlsx`.
 
 **Fase 2 — Etiquetado del catálogo**
 Módulo funcional en producción. Toma el catálogo PDF del proveedor y la lista de precios validada, detecta los IDs de producto mediante OCR y estampa el precio de venta de la boutique sobre cada artículo. El resultado es un PDF listo para distribuir. Soporta actualmente Price Shoes, Pakar y Cklass en integración.

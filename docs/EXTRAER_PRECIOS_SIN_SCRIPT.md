@@ -1,6 +1,6 @@
 ## Extraer precios sin script
 
-> Este es un documento alterno para los casos en que al ejecutar `extractor.py`da `ERROR`.
+> Este es un documento alterno para los casos en que al ejecutar `extraer_<proveedor>.py` da `ERROR`.
 
 <div align="center">
 <img src="../imagenes/asset_repo/ERROR.png"

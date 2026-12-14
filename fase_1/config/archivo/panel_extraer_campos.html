@@ -992,11 +992,16 @@ function getTolCol() {
   return parseInt($('tol_col').value) || 0;
 }
 
+const SCRIPTS = { PS: 'extraer_price.py', Pakar: 'extraer_pakar.py' };
+function scriptProveedor() {
+  return SCRIPTS[proveedor] || 'extraer_<proveedor>.py';
+}
+
 function buildConfig() {
   const info = PROVEEDORES[proveedor];
   const cfg = {
     _comentario:     info.comentario,
-    _uso:            'python3 fase_1/extractor.py --config fase_1/config/<este_archivo>.json',
+    _uso:            `python3 fase_1/${scriptProveedor()} --config fase_1/config/<este_archivo>.json`,
     proveedor:       proveedor,
     catalogo:        sv('catalogo'),
     temporada:       sv('temporada'),
@@ -1055,7 +1060,7 @@ function upd() {
   const xls = sv('excel_output');
   if (pdf && xls) {
     const nombre = pdf.replace('.pdf','').replace(/\s+/g,'_');
-    $('cmdBar').textContent = `python3 fase_1/extractor.py --config fase_1/config/config_${nombre}.json`;
+    $('cmdBar').textContent = `python3 fase_1/${scriptProveedor()} --config fase_1/config/config_${nombre}.json`;
     $('cmdBar').style.display = '';
     $('alerta').style.display = 'none';
   } else {

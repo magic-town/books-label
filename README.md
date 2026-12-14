@@ -1,169 +1,183 @@
 # books-label
 
-**Herramienta de etiquetado de catálogos — Boutique Zepeda**
-
----
-
-## ¿Qué hace este proyecto?
-
-`books-label` tiene dos objetivos en secuencia:
-
-1. **Etiquetar catálogos.** Toma los catálogos PDF de los proveedores y les imprime los precios de la Boutique mediante `OCR` auxiliandose con tabla/tabulador de precios en Excel. El resultado es un PDF listo para distribuir al cliente, canales de venta.
-
-2. **Desplegar los catálogos etiquetados a un canal de venta.** Este segundo objetivo está en definición. Las opciones evaluadas son:
-
-  - `GitHub Pages` (visualización directa desde el repositorio).
-  - Portal web desplegado en Vercel o equivalente. 
-  - Dropbox + WhatsApp Business.
-
-  De los anteriores ya se probo `Dropbox + Whatsapp Business`, se deshabilito ya que se busca que la descarga sea opcional, i.e., que la visualización sin descarga tenga prioridad lo cual no se conciguio por este canal.
-
----
-
-## Team
-
-| Colaborador | Rol |
-|---------|-----|
-| Sonia   | Analista operativa |
-| Gabriel | Desarrollo y mantenimiento técnico |
-
-
-**Sonia** trabaja con paneles `HTML`, ficheros de configuración `JSON` ejecución de `script.py` — sin editar código ni montar infraestructura.
-
-**Gabriel** es responsable del mantenimiento, programación, setup.
-
----
-
-## Flujo de trabajo
+**Etiquetado automático de catálogos de proveedores — Boutique Zepeda**
 
 <div align="center">
-  <img src="./imagenes/asset_repo/cover_fases.png" 
+  <img src="./imagenes/asset_repo/cover_fases.png"
        alt="Boutique Zepeda — Taller de Etiquetado"
        width="85%"/>
 </div>
 
-La guía operativa completa para la `analista_operativa` está en [`docs/CHECKLIST.md`](docs/CHECKLIST.md).
+---
+
+## ¿Qué hace?
+
+La boutique revende productos de proveedores que publican sus catálogos en PDF sin nuestros precios. `books-label` toma la lista de precios del proveedor, calcula el precio de venta de la boutique y lo estampa sobre cada producto del catálogo. El resultado es un PDF listo para enviar al cliente.
+
+Hoy el flujo completo funciona y se usa con **Price Shoes** y **Pakar**. Cklass y la Fase 3 están pendientes.
+
+El proceso está dividido en tres fases independientes:
+
+| Fase | Qué hace | Entrada | Salida | Estado |
+|------|----------|---------|--------|--------|
+| **1 · Extracción** | Lee la lista de precios del proveedor y aplica la tabla de incrementos de la boutique | PDF de lista de precios | `fase_1/salida/tabla_<proveedor>.xlsx` (histórico) y `fase_2/precios/<lista>.xlsx` | ✅ Price Shoes · ✅ Pakar · ⏳ Cklass |
+| **2 · Etiquetado** | Detecta los ID de producto por OCR y escribe el precio junto a cada uno | Catálogo PDF + Excel de la fase 1 | `fase_2/salidas/<catalogo>.pdf` | ✅ Price Shoes · ✅ Pakar · ⏳ Cklass |
+| **3 · Distribución** | Lleva el catálogo etiquetado al cliente | PDF etiquetado | Enlace público | ⏳ Pendiente |
 
 ---
 
-## Estructura del proyecto
+## Equipo
+
+| Persona | Rol |
+|---------|-----|
+| **Sonia** | Operación: descarga, extracción, etiquetado y publicación. Trabaja con paneles HTML, archivos JSON y la ejecución de los scripts, sin editar código. |
+| **Gabriel** | Desarrollo, arquitectura y mantenimiento técnico. |
+
+La guía paso a paso para operar el sistema es [`docs/CHECKLIST.md`](docs/CHECKLIST.md).
+
+---
+
+## Instalación
+
+Probado en Ubuntu 24.04 y Debian 12. Detalle completo en [`fase_2/docs/SETUP.md`](fase_2/docs/SETUP.md).
+
+```bash
+# Dependencias del sistema
+sudo apt install tesseract-ocr tesseract-ocr-spa poppler-utils ghostscript python3-venv
+
+# Entorno Python
+python3 -m venv venv_catalogo
+source venv_catalogo/bin/activate
+pip install -r requirements.txt
+```
+
+> ⚠️ La máquina de operación tiene un CPU sin AVX2. El motor OCR es Tesseract a propósito: **no** usar PyTorch, EasyOCR ni librerías que requieran AVX2.
+
+`.vscode/settings.json` ya apunta al intérprete de `venv_catalogo`, así que la terminal integrada de VS Code lo activa sola.
+
+---
+
+## Uso
+
+Todos los comandos se ejecutan desde la raíz del repositorio con el entorno activado. Cada script recibe un archivo JSON con su configuración; **los parámetros de negocio viven en el JSON, no en el código**.
+
+### Fase 1 — Extraer la lista de precios
+
+1. Copiar el PDF de la lista a `fase_1/lista_cruda/`.
+2. Editar el JSON del proveedor (`catalogo`, `temporada`, `pdf_input`, `excel_output`, `marcar_importados`, …).
+3. Ejecutar:
+
+```bash
+python3 fase_1/extraer_price.py --config fase_1/config/config_price.json   # Price Shoes
+python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json   # Pakar
+```
+
+Al terminar, la consola muestra los registros por página, el promedio y la desviación estándar. Si una página se aleja del promedio más de `desviacion_alerta` desviaciones estándar, aparece un **⚠️ Warning**: es la señal de que la extracción de esa página puede estar incompleta.
+
+La salida `tabla_<proveedor>.xlsx` es **acumulativa**: cada corrida agrega filas. Si una corrida se interrumpe, hay que borrar sus filas antes de repetirla para no duplicar registros. El archivo debe estar cerrado mientras corre el script.
+
+Si el formato de una lista impide la extracción automática, el procedimiento manual está en [`docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`](docs/EXTRAER_PRECIOS_SIN_SCRIPT.md).
+
+### Fase 2 — Etiquetar el catálogo
+
+1. Copiar el catálogo a `fase_2/libros/`. El Excel en `fase_2/precios/` ya lo dejó la fase 1.
+2. Duplicar `fase_2/config/config_base.json` con el nombre del catálogo.
+3. Abrir `fase_2/config/configurador.html` en el navegador, elegir el proveedor, ajustar logo, etiqueta y parámetros de OCR, y pegar el JSON generado en la copia.
+4. Ejecutar:
+
+```bash
+python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo>.json
+```
+
+Para ajustar posiciones y parámetros conviene trabajar primero con `"paginas_prueba": 21` y `"ocr_doble_pasada": false`, y procesar el catálogo completo solo con la configuración final.
+
+Al terminar, el script reporta la tasa de etiquetado con un semáforo:
+
+| Semáforo | Tasa | Qué hacer |
+|----------|------|-----------|
+| 🟢 Verde | ≥ 85 % | Revisar el PDF y publicar |
+| 🟡 Amarillo | 65 – 84 % | Publicar si ya se probaron las combinaciones de `dpi`/`psm` |
+| 🔴 Rojo | < 65 % | No publicar; revisarlo con Gabriel |
+
+---
+
+## Cómo funciona
+
+**Fase 1** lee el PDF de la lista con `pdfplumber` por posición de columnas: el encabezado (`Pag`, `ID`, `Claves`, …) calibra en qué coordenada X cae cada columna. Decodifica automáticamente la codificación propietaria de algunos PDFs de Price Shoes. Con la clave de precio del proveedor busca el rango en la tabla de incrementos (`TABLA_INCREMENTOS` o `TABLA_INCREMENTOS_IMPORTADOS`, definidas en cada extractor) y calcula el precio de contado y el precio de venta.
+
+**Fase 2** procesa el catálogo página por página (detalle en [`fase_2/docs/ARQUITECTURA.md`](fase_2/docs/ARQUITECTURA.md)):
+
+```
+PDF del proveedor + Excel de precios
+  → aplanar formularios PDF (Ghostscript), si los hay
+  → por página: rasterizar (pdf2image) → contraste y nitidez (Pillow)
+       → OCR con Tesseract  [+ segunda pasada con imagen invertida, opcional]
+       → reconstruir IDs partidos en varios tokens
+       → buscar precio: coincidencia exacta → ventana deslizante
+       → dibujar el precio junto al ID (ReportLab) y fusionarlo sobre la página (PyPDF2)
+  → insertar carátulas y logo
+  → normalizar el PDF final (Ghostscript)
+```
+
+El formato de ID depende del proveedor y se elige con `id_proveedor` en el JSON:
+
+| `id_proveedor` | Proveedor | Formato de ID |
+|----------------|-----------|---------------|
+| `PS` | Price Shoes | Solo dígitos, longitud configurable (tolera el prefijo `ID`) |
+| `Pakar` | Pakar | `NNN-NNN` |
+| `Cklass` | Cklass (⏳ pendiente) | `NNN-NN` y variantes |
+| `Otro` | Cualquier otro | Alfanumérico, longitud configurable |
+
+---
+
+## Estructura
 
 ```text
 .
-├── CLAUDE.md
-├── docs
-│   ├── CHECKLIST.md
-│   ├── EXTRAER_PRECIOS_SIN_SCRIPT.md
-│   ├── GIT-ESENCIAL.md
-│   ├── MANTENIMIENTO.md
-│   └── social_media.md
-├── fase_1
-│   ├── config
-│   │   ├── archivo
-│   │   ├── config_pakar.json
-│   │   ├── config_price.json
-│   │   └── panel_extraer_campos.html
-│   ├── diagnosticos
-│   ├── docs
-│   │   └── README.md
-│   ├── extractor.py
-│   ├── lista_cruda
-│   │   ├── archivo
-│   │   ├── lista_accesorios.pdf
-│   │   └── tabulador.xlsx
-│   └── salida
-│       └── base_precios.xlsx
-├── fase_2
-│   ├── catalogo_base.py
-│   ├── config
-│   │   ├── archivo
-│   │   ├── config_base.json
-│   │   └── configurador.html
-│   ├── diagnosticos
-│   ├── docs
-│   │   ├── ARQUITECTURA.md
-│   │   ├── DIAGNOSTICO.md
-│   │   ├── README.md
-│   │   └── SETUP.md
-│   ├── libros
-│   │   └── perfumes_26.pdf
-│   ├── ocr_diagnostico.sh
-│   ├── precios
-│   │   ├── archivo
-│   │   └── lista_perfumes_26.xlsx
-│   └── salidas
-│       └── mochilas_26_precios.pdf
-├── fase_3
-│   ├── docs
-│   │   └── README.md
-│   └── HISTORY_LINKS.md
-├── imagenes
-│   ├── asset_repo
-│   │   ├── A171.png
-│   │   └── WB.png
-│   └── logos
-│       ├── logo_bz.png
-│       └── logo_ocean.png
-├── README.md
-├── requirements.txt
+├── fase_1/
+│   ├── extraer_price.py · extraer_pakar.py
+│   ├── config/            configs por proveedor (+ archivo/ con respaldos y el panel de campos)
+│   ├── lista_cruda/       PDFs de listas de precios (no versionados)
+│   └── salida/            tabla_price.xlsx · tabla_pakar.xlsx (históricos, versionados)
+├── fase_2/
+│   ├── catalogo_base.py
+│   ├── config/            config_base.json · configurador.html
+│   ├── libros/            catálogos de entrada (no versionados)
+│   ├── precios/           Excel generado por la fase 1
+│   ├── salidas/           catálogos etiquetados (no versionados)
+│   └── docs/              ARQUITECTURA · SETUP · SYSTEM_DEPENDENCIES
+├── fase_3/
+│   └── HISTORY_LINKS.md   historial de enlaces publicados
+├── docs/                  CHECKLIST · MANTENIMIENTO · GIT-ESENCIAL · …
+├── imagenes/              logos, carátulas y capturas de la documentación
 ├── sync.sh
-└── venv_catalogo
+└── requirements.txt
 ```
 
-> `libros/` y `salidas/` no se versionan — contienen archivos de trabajo locales.
-> `venv_catalogo/` tampoco se versiona — cada máquina lo recrea con `SETUP.md`.
+Las carpetas `archivo/` guardan configs y listas ya usadas. Los archivos de trabajo que ya cumplieron su ciclo se respaldan fuera del repositorio, en `~/boutique_zepeda/pto_montaje/`, como se describe en [`docs/MANTENIMIENTO.md`](docs/MANTENIMIENTO.md).
 
 ---
 
-## Inicio rápido
+## Distribución (Fase 3 — pendiente)
 
-**Primera vez en esta máquina** — seguir [`docs/SETUP.md`](docs/SETUP.md).
+Mientras se define la Fase 3, los catálogos etiquetados se publican como enlaces de descarga de Dropbox, acortados con Bitly y enlazados desde el catálogo de WhatsApp Business. Los enlaces publicados se registran en [`fase_3/HISTORY_LINKS.md`](fase_3/HISTORY_LINKS.md).
 
-**Uso diario:**
-
-```bash
-# 1. Sincronizar antes de trabajar
-./sync.sh
-
-# 2. Activar el entorno
-source venv_catalogo/bin/activate
-
-# 3. Abrir el configurador visual
-xdg-open configs/configurador.html
-
-# 4. Ejecutar el etiquetado
-python3 scripts/catalogo_base.py --config configs/<nombre_config>.json
-
-# 5. Sincronizar al terminar
-./sync.sh
-```
-
----
-
-## Proveedores soportados
-
-| Proveedor   | Formato de ID    | Estado           |
-|-------------|------------------|------------------|
-| Price Shoes | `ID xxxxxxx`     | ✅ Activo        |
-| Pakar       | `Código xxx-xxx` | 🔧 En desarrollo |
-| Cklass      | `xxx-xx`         | 🔧 En desarrollo |
-
-El formato de cada proveedor se declara en `config_base.json`. Agregar un proveedor nuevo no requiere modificar el script.
+Este canal obliga al cliente a descargar el PDF. El objetivo es un portal web donde el catálogo se vea directamente en el navegador; las opciones en evaluación son **GitHub Pages** y **Vercel**.
 
 ---
 
 ## Sincronización entre máquinas
 
-Gabriel y Sonia trabajan sobre el mismo repositorio desde máquinas distintas. El script `sync.sh` maneja la sincronización con las siguientes reglas:
-
-- `tabla_precios.ods` siempre conserva la versión de Sonia.
-- Los conflictos en otros archivos se reportan y deben resolverse manualmente.
-- El commit incluye automáticamente quién sincronizó y qué archivos cambió.
+Sonia (`envy`) y Gabriel (`actuary`) trabajan sobre el mismo repositorio desde máquinas distintas, conectadas por Tailscale y con la misma cuenta de GitHub. Antes de empezar y al terminar el día:
 
 ```bash
-./sync.sh   # bajar cambios + subir los propios
+bash sync.sh
 ```
+
+El script hace commit de todo lo local (con el nombre de la máquina y la fecha), integra `origin/main` y hace push a `main`. Si las dos máquinas cambiaron lo mismo (conflicto), se conserva automáticamente la versión de Sonia (`envy`), en cualquier archivo, y el sync sigue. La otra versión no se pierde: queda en el historial, y el commit de sync dice qué archivos se resolvieron así y en qué commit está lo descartado (`git log --grep 'conflictos a favor'`). Solo se detiene si no hay conexión con GitHub.
+
+Para evitar conflictos en las tablas de Fase 1, quien extraiga debe correr `bash sync.sh` justo antes y justo después de la extracción.
 
 ---
 
-*books-label · Boutique Zepeda · 2026*
+*books-label · Boutique Zepeda · Angangueo, Michoacán · 2026*

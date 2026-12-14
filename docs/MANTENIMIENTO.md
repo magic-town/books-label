@@ -110,10 +110,10 @@ Contiene el fichero `inventario_bz.ods`. Además de ser el primer inventario dig
 **Contexto:** Al ejecutar el extractor de fase 1:
 
 ```bash
-python3 fase_1/extractor.py --config fase_1/config/<config_proveedor.json>
+python3 fase_1/extraer_<proveedor>.py --config fase_1/config/<config_proveedor.json>
 ```
 
-Se generan 2 ficheros. El primero es `~/books-label/fase_1/salida/base_precios.xlsx`, que se autocompleta cada vez que se ejecuta `extractor.py`.
+Se generan 2 ficheros. El primero es `fase_1/salida/tabla_<proveedor>.xlsx`, que se autocompleta cada vez que se ejecuta `extraer_<proveedor>.py`.
 
 Para contar con un respaldo editable con mayor flexibilidad, los registros se cortan y pegan en:
 

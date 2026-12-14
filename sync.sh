@@ -1,43 +1,88 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # sync.sh — Boutique Zepeda
-# Uso: bash ~/books-label/sync.sh
+# Uso: bash sync.sh   (desde la raíz del repo, al empezar y al terminar el día)
 #
-# - Protege lista_precios.xlsx (remoto siempre gana en conflicto)
-# - Backup automático del xlsx antes de cada sync
-# - Todo lo demás se alinea solo
+# 1. Hace commit de todo lo local.
+# 2. Integra origin/main. Si las dos máquinas cambiaron lo mismo (conflicto),
+#    gana siempre la versión de la máquina de Sonia (SONIA_HOST), en cualquier
+#    archivo, y el script sigue. La versión descartada no se pierde: queda en
+#    el historial y el commit de sync lista los archivos afectados.
+# 3. Push a main (reintenta si la otra máquina subió algo mientras tanto).
+#
+# Solo se detiene si no hay conexión con GitHub; en ese caso no se pierde
+# nada: basta con volver a correrlo.
 
-set -e
+set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
-XLSX_REL="fase_1/salidas/lista_precios.xlsx"
-XLSX_BAK="fase_1/salidas/lista_precios.bak.xlsx"
+SONIA_HOST="envy"
+INTENTOS=3
 
-cd "$REPO_DIR"
+cd "$(dirname "$0")"
+HOST="$(hostname)"
+echo "🔄 Sincronizando desde $HOST..."
 
-echo "🔄 Sincronizando desde $(hostname)..."
+# Resuelve los conflictos de un merge en curso a favor de SONIA_HOST.
+resolver_conflictos() {
+    local conflictos etapa f descartado
+    conflictos=$(git diff --name-only --diff-filter=U)
+    [[ -n "$conflictos" ]] || return 1   # el merge falló por otra causa
 
-# ── Backup del xlsx antes de tocar nada ──────────────────────────────────
-if [[ -f "$XLSX_REL" ]]; then
-    cp "$XLSX_REL" "$XLSX_BAK"
-    echo "💾 Backup: $XLSX_BAK"
+    if [[ "$HOST" == "$SONIA_HOST" ]]; then
+        etapa=2; descartado="MERGE_HEAD"    # esta máquina es la de Sonia
+    else
+        etapa=3; descartado="HEAD"          # lo remoto viene de Sonia
+    fi
+    descartado=$(git rev-parse --short "$descartado")
+
+    while IFS= read -r f; do
+        if git cat-file -e ":$etapa:$f" 2>/dev/null; then
+            git checkout -q "$( ((etapa == 2)) && echo --ours || echo --theirs )" -- "$f"
+            git add -- "$f"
+        else
+            git rm -q -- "$f"               # Sonia lo borró: se borra
+        fi
+        echo "📌 Conflicto en $f → se conserva la versión de $SONIA_HOST."
+    done <<< "$conflictos"
+
+    git commit -q -m "sync: $HOST · $(date '+%Y-%m-%d %H:%M:%S') · conflictos a favor de $SONIA_HOST" \
+        -m "Versión descartada en $descartado:" \
+        -m "$(sed 's/^/- /' <<< "$conflictos")"
+    echo "   (La otra versión quedó guardada en el commit $descartado.)"
+}
+
+# ── 0. Merge a medias de una corrida interrumpida ─────────────────────────
+if [[ -f .git/MERGE_HEAD ]] && [[ -n "$(git diff --name-only --diff-filter=U)" ]]; then
+    resolver_conflictos
 fi
 
-# ── Traer cambios del remoto ──────────────────────────────────────────────
-git fetch origin
-
-# ── Merge: en conflicto de xlsx, el remoto gana ──────────────────────────
-git merge origin/main -X theirs --no-edit 2>/dev/null || true
-
-# ── Commit de cambios locales ─────────────────────────────────────────────
-git add .
-
-if git diff --cached --quiet; then
+# ── 1. Commit local ───────────────────────────────────────────────────────
+git add -A
+if git diff --cached --quiet && [[ ! -f .git/MERGE_HEAD ]]; then
     echo "ℹ️  Sin cambios locales nuevos."
 else
-    git commit -m "sync: $(hostname) · $(date '+%Y-%m-%d %H:%M:%S')"
+    git commit -q -m "sync: $HOST · $(date '+%Y-%m-%d %H:%M:%S')"
+    echo "💾 Cambios locales guardados en un commit."
 fi
 
-# ── Push ─────────────────────────────────────────────────────────────────
-git push origin main
+# ── 2 y 3. Integrar remoto y subir ────────────────────────────────────────
+for ((i = 1; i <= INTENTOS; i++)); do
+    if ! git fetch -q origin main; then
+        echo "❌ Sin conexión con GitHub. No se perdió nada: vuelve a correr bash sync.sh"
+        exit 1
+    fi
+    if ! git merge -q --no-edit origin/main >/dev/null 2>&1; then
+        if ! resolver_conflictos; then
+            git merge --abort 2>/dev/null || true
+            echo "❌ No se pudieron integrar los cambios de GitHub. Avísale a Gabriel."
+            exit 1
+        fi
+    fi
+    if git push -q origin main 2>/dev/null; then
+        echo "✅ Sync completado."
+        exit 0
+    fi
+    echo "↻ La otra máquina subió cambios mientras tanto; reintentando..."
+done
 
-echo "✅ Sync completado."
+echo "❌ No se pudo subir después de $INTENTOS intentos. Vuelve a correr bash sync.sh"
+exit 1

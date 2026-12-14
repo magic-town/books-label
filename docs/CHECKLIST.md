@@ -144,7 +144,7 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 > [!WARNING]
 > Si la ejecución de `extract_<proveedor>.py` se interrumpe o finaliza de forma parcial,
 > una ejecución posterior exitosa puede generar registros duplicados en
-> `base_precios.ods`. Antes de volver a ejecutar el proceso, asegúrate de
+> `tabla_<proveedor>.xlsx`. Antes de volver a ejecutar el proceso, asegúrate de
 > eliminar los registros generados por la ejecución incompleta.
 
 
@@ -171,9 +171,9 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 
 - [ ] Se genera el fichero `fase_2/lista_catalog_temp.xlsx` 
 
-#### Generación de 2 ficheros: fase_1/salida/base_precios.xlsx y fase_2/precios/lista_catalogo_temp.xlsx
+#### Generación de 2 ficheros: fase_1/salida/tabla_<proveedor>.xlsx y fase_2/precios/lista_catalogo_temp.xlsx
 
-- **base_precios.xlsx**
+- **tabla_<proveedor>.xlsx** (`tabla_price.xlsx`, `tabla_pakar.xlsx`)
 
 <div align="center">
 <img src="../imagenes/asset_repo/excel.png"
@@ -181,17 +181,17 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
      width="85%"/>
 </div>
 
-La tabla `base_precios.xlsx` se genera y llena automaticamente con cada ejecución, por lo que se convierte en la fuente principal de consulta de precios. Cada ejecución llena la tabla a partir del último registro y para consultar algún ID usa el atajo de teclado:
+La tabla `tabla_<proveedor>.xlsx` se genera y llena automaticamente con cada ejecución, por lo que se convierte en la fuente principal de consulta de precios. Cada ejecución llena la tabla a partir del último registro y para consultar algún ID usa el atajo de teclado:
 
   + `Ctrl + Shift + L` $\to$ aplicar filtros a los encabezados
   + `Atl + ⬇` $\to$ Consultar `ID`
 
-**NOTAS para base_precios.xlsx**
+**NOTAS para tabla_<proveedor>.xlsx**
 
-> La tabla `base_precios.xlsx` al ser una tabla que se autogenera tiene detalles a tomar en cuenta
+> La tabla `tabla_<proveedor>.xlsx` al ser una tabla que se autogenera tiene detalles a tomar en cuenta
 
 1. La tabla se llena con cada extracción, no es necesario validar o abrirla con cada ejecución.
-2. Cuando hagas la siguiente ejecución de `extractor.py` debe estar cerrado el fichero para evitar sobreescritura o perdida de información.
+2. Cuando hagas la siguiente ejecución de `extraer_<proveedor>.py` debe estar cerrado el fichero para evitar sobreescritura o perdida de información.
 3. Si tiens que eliminar registros para evitar duplicados o por algún error, sigue estos pasos:
 
      3.1 Posicionate el la celda donde inician los registros a eliminar, en este ejemplo deseo eliminar los registros para `Perfumes00`, asi que me posiciono en `A179`:
@@ -226,11 +226,11 @@ La tabla `base_precios.xlsx` se genera y llena automaticamente con cada ejecuci�
 
 ---
 
-## Si al ejecutar `extractor.py` da 🚨 ERROR
+## Si al ejecutar `extraer_<proveedor>.py` da 🚨 ERROR
 
 > Puede haber listas de precios tanto de Price Shoes como de Pakar que no tengan los mismos parametros que los estándar, como diferentes rotulos, formato, alineación, etc.
 
-Para el caso en que al ejecutar `extractor.py` me de `ERROR` entonces sigue los siguientes pasos 👇:
+Para el caso en que al ejecutar `extraer_<proveedor>.py` me de `ERROR` entonces sigue los siguientes pasos 👇:
 
 <div align="center">
 <img src="../imagenes/asset_repo/ERROR.png"
@@ -506,10 +506,10 @@ Siempre ejecutar sync **antes de empezar** y **al terminar** el trabajo del día
 Desde **Tilix** o la terminal integrada de VSC:
 
 ```bash
-cd ~/books-label && ./sync.sh
+cd ~/books-label && bash sync.sh
 ```
 
-El script protege automáticamente tu versión de `tabla_precios.ods` — tu archivo siempre tiene prioridad.
+Si en algún momento las dos máquinas modifican el mismo archivo, el script conserva tu versión automáticamente; no tienes que resolver nada. Si aparece **❌ Sin conexión con GitHub**, revisa el internet y vuelve a correrlo.
 
 ---
 

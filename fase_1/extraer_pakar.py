@@ -81,8 +81,9 @@ from openpyxl.styles import Alignment, PatternFill, Font
 #  Rutas fijas
 # ─────────────────────────────────────────────
 
-FASE2_PRECIOS_DIR = os.path.expanduser("~/books-label/fase_2/precios")
-SALIDA_PAKAR_PATH = os.path.expanduser("~/books-label/fase_1/salida/tabla_pakar.xlsx")
+REPO_DIR          = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FASE2_PRECIOS_DIR = os.path.join(REPO_DIR, "fase_2", "precios")
+SALIDA_PAKAR_PATH = os.path.join(REPO_DIR, "fase_1", "salida", "tabla_pakar.xlsx")
 
 COLUMNAS_STD = ["id", "catalogo", "temp", "pag", "marca", "talla",
                 "contado_completo", "contado_al_recibir", "precio_en_pagos", "fecha"]
