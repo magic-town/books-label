@@ -30,15 +30,16 @@ Cada script es independiente, se ejecuta desde la raíz del repo y lee todos sus
 
 Una clase, `EtiquetadorCatalogo`. El constructor carga el JSON y el Excel en `precios_dict` y verifica Tesseract. `marcar()` es la única entrada pública. Todas las rutas del JSON son relativas a `fase_2/`.
 
-Por cada página:
-1. `_aplanar_pdf`: si el PDF tiene formularios (AcroForm), Ghostscript los aplana. Si no, el catálogo sale en blanco y negro.
-2. Rasterizar con `pdf2image` (`dpi`) y preprocesar con Pillow (`contraste`, `nitidez`, `ocr_grayscale`, `ocr_invertir`).
-3. OCR con Tesseract (`psm`). Con `ocr_doble_pasada` se hace una segunda pasada sobre la imagen invertida, para IDs claros sobre fondo oscuro, y `_fusionar_tokens` une ambas.
-4. `_reconstruir_tokens` une IDs que Tesseract partió en varios tokens.
-5. `_extraer_id_candidato` aplica el patrón del proveedor y `_buscar_id` busca el precio: coincidencia exacta y, si no, ventana deslizante sobre el token.
-6. ReportLab dibuja el precio junto al ID en una capa que PyPDF2 fusiona sobre la página original.
+Antes de empezar, `_aplanar_pdf` revisa si el PDF tiene formularios (AcroForm) y, si los tiene, los aplana con Ghostscript en un PDF temporal. Sin ese paso, los colores pueden perderse al fusionar las capas.
 
-Al final inserta carátulas (`presentaciones`) y logo, normaliza el PDF con Ghostscript (`_normalizar_pdf`, calidad `ebook` por defecto) y reporta la tasa de etiquetado: 🟢 ≥ 85 %, 🟡 ≥ 65 %, 🔴 menor. Los logs solo van a la consola.
+Luego, por cada página (o solo las de `paginas_prueba`):
+1. Rasterizar con `pdf2image` (`dpi`) y preprocesar con Pillow (`contraste`, `nitidez`, `ocr_grayscale`, `ocr_invertir`).
+2. OCR con Tesseract (`psm`). Con `ocr_doble_pasada` se hace una segunda pasada sobre la imagen invertida, para IDs claros sobre fondo oscuro, y `_fusionar_tokens` une ambas.
+3. `_reconstruir_tokens` une IDs que Tesseract partió en varios tokens.
+4. `_extraer_id_candidato` aplica el patrón del proveedor y `_buscar_id` busca el precio: coincidencia exacta y, si no, ventana deslizante sobre el token. No hay coincidencia aproximada (*fuzzy*).
+5. ReportLab dibuja el precio junto al ID en una capa que PyPDF2 fusiona sobre la página original. En la página 1 también se fusiona el logo (`logo_activo`).
+
+Al terminar las páginas, `_insertar_presentaciones` inserta las carátulas (`presentaciones`), se guarda el PDF y `_normalizar_pdf` lo normaliza con Ghostscript (calidad `ebook` por defecto). El script reporta la tasa de etiquetado: 🟢 ≥ 85 %, 🟡 ≥ 65 %, 🔴 menor. Los logs solo van a la consola.
 
 ### Dónde vive la lógica de cada proveedor
 
@@ -57,4 +58,18 @@ Para agregar un proveedor, extiende esos métodos y agrega el proveedor al confi
 
 - Si agregas o renombras una clave del JSON, actualiza también `fase_2/config/configurador.html` (o el panel de Fase 1) y `docs/CHECKLIST.md`: Sonia genera los JSON con esos paneles.
 - La máquina de operación no tiene AVX2: nada de PyTorch, EasyOCR ni dependencias similares.
-- Dependencias del sistema: `tesseract-ocr`, `tesseract-ocr-spa`, `poppler-utils`, `ghostscript`.
+
+## Dependencias
+
+| Paquete | Para qué |
+|---|---|
+| `pdfplumber` | Fase 1: leer la lista de precios por coordenadas |
+| `pandas`, `openpyxl` | Leer y escribir los Excel |
+| `pdf2image` + `poppler-utils` | Fase 2: rasterizar páginas |
+| `pytesseract` + `tesseract-ocr`, `tesseract-ocr-spa` | Fase 2: OCR |
+| `Pillow` | Fase 2: preprocesado de imagen |
+| `PyPDF2` | Fase 2: leer, fusionar y escribir páginas |
+| `reportlab` | Fase 2: dibujar precios y logo |
+| `ghostscript` | Fase 2: aplanar formularios y normalizar el PDF final |
+
+Los paquetes de Python están en `requirements.txt` (versiones fijas); los del sistema se instalan con `apt` (ver `SETUP.md`).
