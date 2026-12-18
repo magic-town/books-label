@@ -234,3 +234,18 @@ find ~/books-label -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null
 |---------|-------|---------|
 | 1.0 | Feb 2026 | Setup inicial — migración de EasyOCR a Tesseract |
 | 1.1 | Feb 2026 | Migración de `taller_etiquetado` a `books-label` |
+
+--
+
+## SYSTEM-DEPENDENCIES
+
+# Dependencias de sistema (no incluidas en requirements.txt)
+
+Instalar con apt antes de correr el script:
+
+    sudo apt install ghostscript tesseract-ocr tesseract-ocr-spa poppler-utils
+
+- ghostscript   → normalización de PDF y reparación de Forms (AcroForm)
+- tesseract-ocr → motor OCR
+- poppler-utils → pdf2image / rasterizado de páginas
+
