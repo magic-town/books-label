@@ -77,9 +77,15 @@ for ((i = 1; i <= INTENTOS; i++)); do
             exit 1
         fi
     fi
-    if git push -q origin main 2>/dev/null; then
+    if error_push=$(git push -q origin main 2>&1); then
         echo "✅ Sync completado."
         exit 0
+    fi
+    # Solo se reintenta si la otra máquina se adelantó; un error de permisos no se arregla así
+    if ! grep -qE 'fetch first|non-fast-forward|cannot lock ref' <<< "$error_push"; then
+        echo "❌ GitHub no aceptó la subida. Tus cambios están guardados en un commit local. Avísale a Gabriel:"
+        echo "$error_push"
+        exit 1
     fi
     echo "↻ La otra máquina subió cambios mientras tanto; reintentando..."
 done

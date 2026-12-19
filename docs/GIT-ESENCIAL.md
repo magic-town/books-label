@@ -48,7 +48,7 @@ Descarga los cambios más recientes del repo.
 Ejecutar **siempre** antes de empezar a trabajar.
 
 ```bash
-git pull https://magic-town@github.com/magic-town/books-label.git main
+git pull origin main
 ```
 
 ---
@@ -100,7 +100,7 @@ git commit -m "feat: agregar script para proveedor nuevo"
 ## 5. PUSH — Subir cambios al repo
 
 ```bash
-git push https://magic-town@github.com/magic-town/books-label.git main
+git push origin main
 ```
 
 ---
@@ -142,7 +142,7 @@ Si prefieres no usar `sync.sh`, el flujo manual es:
 ```bash
 # 1. Antes de empezar
 cd ~/books-label
-git pull https://magic-town@github.com/magic-town/books-label.git main
+git pull origin main
 
 # 2. Trabajar: editar scripts, mover archivos, actualizar docs, etc.
 
@@ -150,7 +150,7 @@ git pull https://magic-town@github.com/magic-town/books-label.git main
 git status
 git add .
 git commit -m "descripción de lo que hiciste"
-git push https://magic-town@github.com/magic-town/books-label.git main
+git push origin main
 ```
 
 ---

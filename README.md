@@ -14,7 +14,7 @@
 
 La boutique revende productos de proveedores que publican sus catálogos en PDF sin nuestros precios. `books-label` toma la lista de precios del proveedor, calcula el precio de venta de la boutique y lo estampa sobre cada producto del catálogo. El resultado es un PDF listo para enviar al cliente.
 
-Hoy el flujo completo funciona y se usa con **Price Shoes** y **Pakar**. Cklass y la Fase 3 están pendientes.
+Hoy el flujo completo funciona y se usa con **Price Shoes** y **Pakar**. Cklass está pendiente.
 
 El proceso está dividido en tres fases independientes:
 
@@ -22,7 +22,7 @@ El proceso está dividido en tres fases independientes:
 |------|----------|---------|--------|--------|
 | **1 · Extracción** | Lee la lista de precios del proveedor y aplica la tabla de incrementos de la boutique | PDF de lista de precios | `fase_1/salida/tabla_<proveedor>.xlsx` (histórico) y `fase_2/precios/<lista>.xlsx` | ✅ Price Shoes · ✅ Pakar · ⏳ Cklass |
 | **2 · Etiquetado** | Detecta los ID de producto por OCR y escribe el precio junto a cada uno | Catálogo PDF + Excel de la fase 1 | `fase_2/salidas/<catalogo>.pdf` | ✅ Price Shoes · ✅ Pakar · ⏳ Cklass |
-| **3 · Distribución** | Lleva el catálogo etiquetado al cliente | PDF etiquetado | Enlace público | ⏳ Pendiente |
+| **3 · Distribución** | Lleva el catálogo etiquetado al cliente | PDF etiquetado | Descarga en el [sitio web](https://boutique-zepeda.vercel.app/catalogos) | ✅ En uso |
 
 ---
 
@@ -147,7 +147,8 @@ El formato de ID depende del proveedor y se elige con `id_proveedor` en el JSON:
 │   ├── salidas/           catálogos etiquetados (no versionados)
 │   └── docs/              ARQUITECTURA · SETUP · SYSTEM_DEPENDENCIES
 ├── fase_3/
-│   └── HISTORY_LINKS.md   historial de enlaces publicados
+│   ├── publicar.py
+│   └── config/            config_publicar.json
 ├── docs/                  CHECKLIST · MANTENIMIENTO · GIT-ESENCIAL · …
 ├── imagenes/              logos, carátulas y capturas de la documentación
 ├── sync.sh
@@ -158,11 +159,21 @@ Las carpetas `archivo/` guardan configs y listas ya usadas. Los archivos de trab
 
 ---
 
-## Distribución (Fase 3 — pendiente)
+## Distribución (Fase 3)
 
-Mientras se define la Fase 3, los catálogos etiquetados se publican como enlaces de descarga de Dropbox, acortados con Bitly y enlazados desde el catálogo de WhatsApp Business. Los enlaces publicados se registran en [`fase_3/HISTORY_LINKS.md`](fase_3/HISTORY_LINKS.md).
+El canal oficial es el sitio: **https://boutique-zepeda.vercel.app/catalogos**. Intervienen tres repositorios:
 
-Este canal obliga al cliente a descargar el PDF. El objetivo es un portal web donde el catálogo se vea directamente en el navegador; las opciones en evaluación son **GitHub Pages** y **Vercel**.
+| Repositorio | Papel |
+|---|---|
+| `books-label` | Taller: etiqueta los catálogos y los publica |
+| [`bz-catalogos`](https://github.com/magic-town/bz-catalogos) | Almacén: los PDF, en un release por temporada. No hace falta clonarlo |
+| [`boutique-zepeda-site`](https://github.com/magic-town/boutique-zepeda-site) | Vitrina: portadas y `CATALOGOS/catalogos.json` |
+
+```bash
+python3 fase_3/publicar.py <catalogo_final.pdf>             # --simular para ver qué haría
+```
+
+El script sube el PDF, comprueba el enlace y actualiza la tarjeta del sitio. El proveedor y la temporada salen de la ruta (`<Proveedor>/cat_precios/<temporada>/`). Después hay que hacer commit y push del sitio. Necesita `gh` con sesión iniciada en una cuenta con escritura en `bz-catalogos`, además de `pdftoppm` y `cwebp` (`sudo apt install gh webp`).
 
 ---
 
@@ -173,6 +184,8 @@ Sonia (`envy`) y Gabriel (`actuary`) trabajan sobre el mismo repositorio desde m
 ```bash
 bash sync.sh
 ```
+
+Las dos máquinas entran a GitHub por SSH (`git@github.com:magic-town/books-label.git`). `sync.sh` solo sincroniza este repositorio; el sitio se sube aparte.
 
 El script hace commit de todo lo local (con el nombre de la máquina y la fecha), integra `origin/main` y hace push a `main`. Si las dos máquinas cambiaron lo mismo (conflicto), se conserva automáticamente la versión de Sonia (`envy`), en cualquier archivo, y el sync sigue. La otra versión no se pierde: queda en el historial, y el commit de sync dice qué archivos se resolvieron así y en qué commit está lo descartado (`git log --grep 'conflictos a favor'`). Solo se detiene si no hay conexión con GitHub.
 

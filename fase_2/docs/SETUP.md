@@ -52,7 +52,7 @@ python3 --version       # debe mostrar 3.10 o superior
 Al haber hecho:
 
 ```
-git clone https://github.com/magic-town/books-label.git
+git clone git@github.com:magic-town/books-label.git
 ```
 
 Debes de tener la siguiente esctructura de árbol:

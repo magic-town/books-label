@@ -7,127 +7,145 @@
 # ✨ Guía de Etiquetado — Boutique Zepeda
 
 > Cada catálogo que etiquetas representa tiempo liberado y calidad entregada.
-> Sigue los pasos en orden — el proceso está diseñado para cuidarse solo.
+> Sigue los pasos en orden: el proceso está diseñado para cuidarse solo.
 
 ---
 
 ## 🗺️ ¿En qué etapa estoy?
 
 <div align="center">
-  <img src="../imagenes/asset_repo/cover_fases.png" 
-       alt="Boutique Zepeda — Taller de Etiquetado"
+  <img src="../imagenes/asset_repo/cover_fases.png"
+       alt="Las tres fases: extraer precios, etiquetar el catálogo y publicar al cliente"
        width="85%"/>
 </div>
+
+| Fase | Empiezas con | Terminas con |
+|---|---|---|
+| [📋 Fase 1 — Extraer los precios](#-fase-1--extraer-los-precios) | Lista de precios del proveedor (PDF) | `fase_2/precios/<lista_catalogo_temp>.xlsx` |
+| [🏷️ Fase 2 — Etiquetar el catálogo](#️-fase-2--etiquetar-el-catálogo) | Catálogo del proveedor + lista de la fase 1 | `fase_2/salidas/<catalogo_temp>.pdf` |
+| [📲 Fase 3 — Publicar al cliente](#-fase-3--publicar-al-cliente) | Catálogo etiquetado en su versión final | Catálogo disponible en el sitio web |
+
+> En los comandos, cambia todo lo que está entre `< >` por el nombre real, sin escribir los símbolos `< >`.
+
+---
+
+## Antes de iniciar
+
+🔄 Sincroniza los cambios entre las dos máquinas:
+
+```bash
+cd ~/books-label && bash sync.sh
+```
+
+---
 
 <div align="center">
-  <img src="../imagenes/asset_repo/cover_fase1.png" 
-       alt="Boutique Zepeda — Taller de Etiquetado"
+  <img src="../imagenes/asset_repo/cover_fase1.png"
+       alt="Fase 1 — Extracción de listas de precios"
        width="85%"/>
 </div>
 
-## Antes de inciar
+## 📋 FASE 1 — Extraer los precios
 
-🔄​ Sincronizamos las actualizaciones en local (sonia) y remoto (gabriel).
+> **Objetivo:** convertir la lista de precios del proveedor en una tabla con los precios de nuestra tienda.
 
-```
-cd ~/books-label/ && bash sync.sh
-```
+### Descargar los archivos del proveedor
 
-## Fase 1
+- [ ] Descargar el _catálogo_ y la _lista de precios_:
 
-El módulo está diseñado para ejecutarse de forma automática, iniciando en la extracción de precios hasta la aplicación de precios de nuestra tienda para cada catálogo.
+  + **Price Shoes**: 👉 https://www.priceshoes.com/ → 📥 Descargar
+  + **Pakar**: 📱 app móvil → compartir a WhatsApp → 📥 Descargar
+  + **Cklass**: se consiguen por combo, con una sola lista de precios para todos los catálogos.
 
-Iniciamos descargando los _catálogos_ y _listas de precios_ de cada proveedor en el directorio 📁 `~/boutique_zepeda/<proveedor>/`
+- [ ] Guardarlos en la carpeta del proveedor, 📁 `~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/`:
 
-+ **Price Shoes**: 👉 https://www.priceshoes.com/ $\to$ 📥 Download
-+ **Pakar**:  📱 app móvil $\to$ compartir a Whatsapp $\to$ 📥 Download
-+ **Cklass**: Se consiguen por combo con una lista de precios para todos los catálogos.
+  | Archivo | Carpeta |
+  |---|---|
+  | Catálogo original | `cat_originales/<temporada>/` |
+  | Lista de precios | `lista_precios/<temporada>/` |
 
 <div align="center">
 <img src="../imagenes/asset_repo/download00.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Descarga de catálogos y listas de precios"
      width="85%"/>
 </div>
 
-### Extractor.py (Nuestra fuente de verdad)
+### Preparar los archivos
 
-- [ ] Validar en patalla 🖥️ que el catálogo y la lista descargados coincidan en `ID`, `páginas`, `precio_base`.
-- [ ] Hacer una copia de `~/boutique_zepeda/<proveedor>/catalogos` a `~/books-label/fase_1/libros`
+- [ ] Validar en pantalla 🖥️ que el catálogo y la lista coincidan en `ID`, `páginas` y `precio_base`.
+- [ ] Copiar la lista a la fase 1 y el catálogo a la fase 2:
 
 ```bash
-cp ~/boutique_zepeda/<proveedor>/lista_precios/<lista_catalogo_temp>.pdf ~/books-label/fase_1/lista_cruda/
-cp ~/boutique_zepeda/<proveedor>/catalogos/<catalogo_temp>.pdf ~/books-label/fase_2/libros/
+cd ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>
+cp lista_precios/<temporada>/<lista_catalogo_temp>.pdf ~/books-label/fase_1/lista_cruda/
+cp cat_originales/<temporada>/<catalogo_temp>.pdf ~/books-label/fase_2/libros/
 ```
 
 <div align="center">
 <img src="../imagenes/asset_repo/download.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Copia de archivos de boutique_zepeda a books-label"
      width="85%"/>
 </div>
 
-#### Modulo 1 = Extraer precios del proveedor (PDF) + Aplicar nuestra tabla de precios
+### Abrir el proyecto
 
-- [ ] Ya con la lista descarga y copiada en `~/books-labels/fase_1/lista_cruda`:
+- [ ] Abrir la carpeta `books-label` en **VSC** y desplegar `fase_1`. Conviene trabajar una fase a la vez:
 
 ```
 VSC > File > Open Folder > books-label > Open > fase_1
 ```
 
-- [ ] Activar virtual environment `venv`. Para mostraur u oculatar la terminal, puedes usar: `Ctrl + J`
+<div align="center">
+<img src="../imagenes/asset_repo/structure.png"
+     alt="Estructura de carpetas de books-label"
+     width="75%"/>
+</div>
+
+- [ ] Activar el entorno virtual (`venv`). Para mostrar u ocultar la terminal usa `Ctrl + J`:
 
 ```bash
 source venv_catalogo/bin/activate
 ```
-El proyeecto se ha vuelto algo robusto, por lo que te sugiero que uses un módulo a la vez, de momento nos encontramos en el `modulo_1` - `fase_1`.
 
-<div align="center">
-<img src="../imagenes/asset_repo/structure.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
-     width="75%"/>
-</div>
-
-- [ ] Debe verse reflejado el fichero `<lista_catalogo_temp>.pdf` en el directorio `fase_1/liista_cruda/` y el `venv` activado.
+- [ ] Comprobar que `<lista_catalogo_temp>.pdf` aparece en `fase_1/lista_cruda/` y que el `venv` está activado.
 
 <div align="center">
 <img src="../imagenes/asset_repo/init_vsc.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="VSC con la lista cargada y el entorno virtual activado"
      width="90%"/>
 </div>
 
-#### Config JSON FASE 1
+### Configurar el JSON
 
-- [ ] Elege el fichero JSON correspondiete:`config_pakar.json`, `config_price.json`.
+- [ ] Elegir el archivo JSON del proveedor en `fase_1/config/`: `config_price.json` o `config_pakar.json`.
 
 <div align="center">
 <img src="../imagenes/asset_repo/fase_1.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Archivos de configuración de la fase 1"
      width="85%"/>
 </div>
 
-- [ ] Captura los parámetros en `fase_1/<config_proveedor>.json`: `catalogo`, `temporada`, `input`, `output`, `marcar_importado`, `marcar_premium`
+- [ ] Capturar los parámetros:
+
+| Parámetro | Qué escribir |
+|---|---|
+| `catalogo` | Nombre del catálogo |
+| `temporada` | Temporada, por ejemplo `OI26` |
+| `pdf_input` | `lista_cruda/<lista_catalogo_temp>.pdf` |
+| `excel_output` | `precios/<lista_catalogo_temp>.xlsx` |
+| `marcar_importados` | Solo Price Shoes: `true` si el catálogo es de importados; si no, `false` |
+| `marcar_premium` | Solo Pakar: `true` si el catálogo es premium; si no, `false` |
 
 <div align="center">
 <img src="../imagenes/asset_repo/fichero_json.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Parámetros del archivo JSON"
      width="85%"/>
 </div>
 
-#### ¿Qué es `desviación_alerta = x.x`?
+### Ejecutar la extracción
 
-> Python no sabe cuántos registros hay realmente en la 
-> lista de precios del proveedor. Lo que ocurre internamente 
-> es que el «Optical Character Recognition» (OCR) reconoce 
-> los caracteres en la página y los empata con los criterios
-> que previamente le indicamos: Pag, ID, Sug_Crédito, MODELO, etc.
-
-> Por ello, utilizaremos una medida para verificar 
-> si alguna(s) página(s) fueron emparejadas incorrectamente. 
-> En otras palabras, en este punto debemos saber si contamos 
-> con el total completo de precios.
-
-#### Ejecuta el programa de extracción de precios
-
-- [ ] Corre el fichero 🐍 `extraer_<proveedor>.py` con su configuración conrrespondiente para este módulo. Se obtienen un par de tablas como output: `fase_1/salida/tabla_<proveedor>.xlsx`, `fase_2/libros/*.xlsx`"
+- [ ] Cerrar `tabla_<proveedor>.xlsx` si está abierta.
+- [ ] Ejecutar el programa 🐍 del proveedor:
 
 **🔵 Price Shoes**
 
@@ -142,218 +160,214 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 ```
 
 > [!WARNING]
-> Si la ejecución de `extract_<proveedor>.py` se interrumpe o finaliza de forma parcial,
-> una ejecución posterior exitosa puede generar registros duplicados en
-> `tabla_<proveedor>.xlsx`. Antes de volver a ejecutar el proceso, asegúrate de
-> eliminar los registros generados por la ejecución incompleta.
+> Si la ejecución se interrumpe o termina a medias, la siguiente puede duplicar registros en
+> `tabla_<proveedor>.xlsx`. Antes de repetirla, elimina los registros de la ejecución incompleta
+> ([ver cómo](#eliminar-registros-de-la-tabla)).
 
+¿Apareció un 🚨 **ERROR**? Ve a [Si la extracción da error](#-si-la-extracción-da-error).
 
-> [!NOTE]
-> INFO en la ejecución de `extract_<proveedor>.py`
-> Al finalizar la ejecución y maximizar la terminal, se desplegará un 
-> conjunto de métricas de rendimiento; este punto constituye el criterio
-> crítico de validación que determina la calidad y la certeza en nuestros datos.
+### Validar el resultado
+
+- [ ] Maximizar la terminal y revisar las métricas. Este es el punto crítico: aquí se sabe si los precios están completos.
 
 <div align="center">
 <img src="../imagenes/asset_repo/desviacion.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Métricas de la extracción en la terminal"
      width="100%"/>
 </div>
 
-> [!IMPORTANT]
-> Tanto los registros por página como las métricas estadísticas 
-> (promedio y desviación estándar) permiten validar la calidad del proceso de extracción. 
-> En particular, el parámetro desviacion_alerta define el umbral de tolerancia respecto al promedio; 
-> cuando este se excede, se genera un **⚠️ Warning**.
+- [ ] Revisar si hay algún **⚠️ Warning**. Si lo hay, comparar esa página con la lista del proveedor.
 
-- El número de registros por página permite identificar de forma directa si alguna página presenta inconsistencias en la extracción frente al resto.
-- Estas anomalías se reflejan en la generación del Warning, el cual depende del valor de $\sigma = 0.5, 1.0, 1.5, 2.0$; a menor valor de $\sigma$, menor tolerancia a la variación y, por tanto, mayor sensibilidad en la detección de desviaciones.
+> **¿Qué es `desviacion_alerta`?**
+>
+> El programa no sabe cuántos registros tiene en realidad la lista del proveedor. Lo que hace es
+> leer el texto de cada página y acomodarlo según las columnas que le indicamos: `Pag`, `ID`, `Claves`, etc.
+>
+> Para detectar páginas mal leídas, cuenta los registros de cada una y los compara con el promedio.
+> Si una página se aleja demasiado, muestra un **⚠️ Warning**. El parámetro `desviacion_alerta` define
+> cuánto es "demasiado": se usan valores como `0.5`, `1.0`, `1.5` o `2.0`, y mientras más bajo sea,
+> más sensible es la alerta.
+>
+> Un Warning no siempre es un error: la última página de una lista, por ejemplo, suele traer menos productos.
 
-- [ ] Se genera el fichero `fase_2/lista_catalog_temp.xlsx` 
+### Archivos que se generan
 
-#### Generación de 2 ficheros: fase_1/salida/tabla_<proveedor>.xlsx y fase_2/precios/lista_catalogo_temp.xlsx
+| Archivo | Para qué sirve |
+|---|---|
+| `fase_2/precios/<lista_catalogo_temp>.xlsx` | Lista de precios que usa la fase 2 |
+| `fase_1/salida/tabla_<proveedor>.xlsx` | Historial de precios del proveedor, para consultas |
 
-- **tabla_<proveedor>.xlsx** (`tabla_price.xlsx`, `tabla_pakar.xlsx`)
+- [ ] Comprobar que se generó `fase_2/precios/<lista_catalogo_temp>.xlsx`. Con esto **termina la fase 1** 😉.
+
+### Consultar la tabla de precios
+
+Las tablas `tabla_price.xlsx` y `tabla_pakar.xlsx` son nuestra fuente principal de consulta. Se llenan solas: cada ejecución agrega sus registros al final, así que no es necesario abrirlas ni validarlas cada vez.
 
 <div align="center">
 <img src="../imagenes/asset_repo/excel.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Tabla de precios del proveedor"
      width="85%"/>
 </div>
 
-La tabla `tabla_<proveedor>.xlsx` se genera y llena automaticamente con cada ejecución, por lo que se convierte en la fuente principal de consulta de precios. Cada ejecución llena la tabla a partir del último registro y para consultar algún ID usa el atajo de teclado:
+Para buscar un `ID`:
 
-  + `Ctrl + Shift + L` $\to$ aplicar filtros a los encabezados
-  + `Atl + ⬇` $\to$ Consultar `ID`
+  + `Ctrl + Shift + L` → aplicar filtros a los encabezados
+  + `Alt + ⬇` → abrir el filtro y buscar el `ID`
 
-**NOTAS para tabla_<proveedor>.xlsx**
+> Cierra la tabla antes de la siguiente extracción, para no perder información.
 
-> La tabla `tabla_<proveedor>.xlsx` al ser una tabla que se autogenera tiene detalles a tomar en cuenta
+#### Eliminar registros de la tabla
 
-1. La tabla se llena con cada extracción, no es necesario validar o abrirla con cada ejecución.
-2. Cuando hagas la siguiente ejecución de `extraer_<proveedor>.py` debe estar cerrado el fichero para evitar sobreescritura o perdida de información.
-3. Si tiens que eliminar registros para evitar duplicados o por algún error, sigue estos pasos:
+Sirve para quitar duplicados o corregir un error.
 
-     3.1 Posicionate el la celda donde inician los registros a eliminar, en este ejemplo deseo eliminar los registros para `Perfumes00`, asi que me posiciono en `A179`:
+1. Colócate en la celda donde inician los registros que vas a eliminar. En este ejemplo son los de `Perfumes00`, que empiezan en `A179`:
 
      <div align="center">
      <img src="../imagenes/asset_repo/A171.png"
-          alt="Boutique Zepeda — Taller de Etiquetado"
+          alt="Celda donde inician los registros"
           width="70%"/>
      </div>
 
-     3.2 Usa `Shift + Barra Espaciadora` para seleccionar la fila completa
+2. Presiona `Shift + Barra espaciadora` para seleccionar la fila completa:
 
      <div align="center">
      <img src="../imagenes/asset_repo/fila.png"
-          alt="Boutique Zepeda — Taller de Etiquetado"
+          alt="Fila completa seleccionada"
           width="70%"/>
      </div>
 
-     3.3 Sin soltar `Shift` selecciona el resto de filas a eliminar (deben verse las filas completas seleccionadas):
+3. Sin soltar `Shift`, selecciona el resto de las filas. Deben verse seleccionadas completas:
 
      <div align="center">
      <img src="../imagenes/asset_repo/seleccion.png"
-          alt="Boutique Zepeda — Taller de Etiquetado"
+          alt="Todas las filas seleccionadas"
           width="70%"/>
      </div>
 
-     3.4 Usa `Ctrl + -` Control con la tecla menos para eliminar la filas completas.
- 
-**lista_catalogo_temp.xlsx**
+4. Presiona `Ctrl + -` (Control y la tecla menos) para eliminarlas, y guarda el archivo.
 
-- [ ] Al generar la tabla `fase_2/precios/<lista_catalogo_temp>.xlsx` **termina la fase 1** 😉.
+### 🚨 Si la extracción da error
 
----
-
-## Si al ejecutar `extraer_<proveedor>.py` da 🚨 ERROR
-
-> Puede haber listas de precios tanto de Price Shoes como de Pakar que no tengan los mismos parametros que los estándar, como diferentes rotulos, formato, alineación, etc.
-
-Para el caso en que al ejecutar `extraer_<proveedor>.py` me de `ERROR` entonces sigue los siguientes pasos 👇:
+Algunas listas de Price Shoes o Pakar no siguen el formato habitual: cambian los rótulos, la alineación o las columnas. En esos casos el programa muestra `ERROR`:
 
 <div align="center">
 <img src="../imagenes/asset_repo/ERROR.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Mensaje de error en la extracción"
      width="85%"/>
 </div>
 
-[Ir a Extraer precios sin script](./EXTRAER_PRECIOS_SIN_SCRIPT.md)
+Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_SCRIPT.md)
 
 ---
 
 <div align="center">
 <img src="../imagenes/asset_repo/fase_2_cover.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Fase 2 — Etiquetar el catálogo"
      width="95%"/>
 </div>
 
 ## 🏷️ FASE 2 — Etiquetar el catálogo
 
-> **Objetivo:** ejecutar el script y obtener semáforo verde en el catálogo completo.
+> **Objetivo:** ejecutar el programa y obtener semáforo verde en el catálogo completo.
 
-Al final de la **fase 1** obtuvimos el output `../fase_2/precios/<lista_cat_tem.xlsx>`, este fichero se convierte en uno de los 2 inputs en este módulo.
+### Revisar los archivos de entrada
 
-- [ ] Verificar que tienes el catálogo PDF en: `../fase_2/libros/<catalogo_temp.pdf>`, te comparto el comando para copiarlo.
+- [ ] En **VSC**, desplegar `fase_2` y comprobar que estén los dos archivos:
 
-```
-cp ~/boutique_zepeda/proveedor/catalogos/<marca_temp.pdf> ~/books-label/fase_2/libros/
-```
-
-- [ ] Al abrir **VSC** los inputs deben verse reflejados en: `../fase_2/libros/`, `../fase_2/precios/`. el fichero `lista_catalogo_temp.xlsx` se genera automáticamente, solo debes colocar el `catalogo_temp.pdf` en su directorio.
-
-```
-VSC > File > Open Folder > books-label > Open > fase_2
-```
+| Archivo | De dónde viene |
+|---|---|
+| `fase_2/precios/<lista_catalogo_temp>.xlsx` | Se generó en la fase 1 |
+| `fase_2/libros/<catalogo_temp>.pdf` | Se copió al preparar los archivos de la fase 1 |
 
 <div align="center">
 <img src="../imagenes/asset_repo/fase_2.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Catálogo y lista de precios en la fase 2"
      width="100%"/>
 </div>
 
+- [ ] Si falta el catálogo, copiarlo:
 
-- [ ] Verica que el virtual environment este activado al mostrar la terminal: `Ctrl + J`
-  
-  ```bash
-  source venv_catalogo/bin/activate
-  ```
+```bash
+cp ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/cat_originales/<temporada>/<catalogo_temp>.pdf ~/books-label/fase_2/libros/
+```
 
----
+- [ ] Comprobar en la terminal (`Ctrl + J`) que el entorno virtual está activado. Si no lo está:
+
+```bash
+source venv_catalogo/bin/activate
+```
 
 ### Preparar la configuración
 
-- [ ] Crear una copia de `../fase_2/config/config_base.json`. Desde el panel de directorios de **VSC** o desde **Dolphin**, al hacer: `Ctrl+C` $\to$ `Ctrl+V` en cualquiera de los dos, la copia se genera en automático.
-- [ ] Renombrar la copia con `F2`:
-  `<config_catalogo_temp>.json`
-- [ ] Abrir el configurador haciendo doble clic 🖱️:
+- [ ] Copiar `fase_2/config/config_base.json` con `Ctrl + C` → `Ctrl + V`, desde **VSC** o **Dolphin**.
+- [ ] Renombrar la copia con `F2`: `<config_catalogo_temp>.json`
+- [ ] Abrir el configurador con doble clic 🖱️:
 
-  ```
-  ~/books-label/fase_2/config/configurador.html
-  ```
+```
+~/books-label/fase_2/config/configurador.html
+```
 
-- [ ] Elegir el proveedor del catálogo a etiquetar.
+- [ ] Elegir el proveedor del catálogo.
 
 <div align="center">
 <img src="../imagenes/asset_repo/proveedores00.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Selección del proveedor en el configurador"
      width="100%"/>
 </div>
 
-- [ ] Captura los `I/O` inputs/output del programa.
+- [ ] Capturar los archivos de entrada y el de salida.
 
 <div align="center">
 <img src="../imagenes/asset_repo/configurador.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Archivos de entrada y salida en el configurador"
      width="85%"/>
 </div>
 
-- [ ] Instertar publicidad en los catálogos. Elige la publicidad del proveedor correspondiente con el panel de botones.
+- [ ] Elegir la publicidad del proveedor con el panel de botones.
 
 <div align="center">
 <img src="../imagenes/asset_repo/publicidad.png"
-     alt="Boutique Zepeda — Taller de Etiquetado"
+     alt="Panel de publicidad del configurador"
      width="85%"/>
 </div>
 
-- [ ] Puedes editar parametros como: `tmaño_logo`, `transparencia_logo`, `tamaño_fuente`, etc.
-- [ ] Hacer `COPY JSON` del configurador y pegarlo en tu archivo de configuración en VSC.
+- [ ] Ajustar, si hace falta, el tamaño y la transparencia del logo o el tamaño de la etiqueta.
+- [ ] Presionar `COPY JSON` y pegar el resultado en `<config_catalogo_temp>.json`, en VSC.
 
 ---
 
-### Etapa 1 de pruebas — Logo, etiquetas, combinación de parámetros, rotar_ocr (si aplica).
+### Etapa 1 de pruebas — Logo y etiquetas
 
-> Colocar el logotipo preferentemente en la parte superior de la portada, alineado con los demás elemenetos 
-> La etiqueta de precio aparezca cerca al ID del producto, visible y lo menos empalmada posible.
-> Aprovecha estas pruebas para hacer combinación de parámetros: dpi, psm.
+> **Objetivo:** que el logo quede en la parte superior de la portada, alineado con los demás elementos,
+> y que el precio aparezca cerca del ID del producto, visible y lo menos encimado posible.
 
-- [ ] Activar modo prueba con **21 páginas**.
+- [ ] Activar el modo prueba con **21 páginas**.
 - [ ] Mantener las carátulas en `false` durante esta etapa.
-- [ ] El color de la etiqueta debe ser 🔵 **azul**
+- [ ] Comprobar que el color de la etiqueta sea 🔵 **azul**:
 
-```
-"etiqueta_color_rgb":   [0.00, 0.00, 1.00],
-```
-
-- [ ] Ejecutar el script 👇:
-  ```bash
-  python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.json
-  ```
-- [ ] Abrir el PDF en `fase_2/salidas/catalogo_temp.pdf` y verificar visualmente si los cambios están reflejados.
-- [ ] Ajustar posición en el configurador si es necesario, copiar JSON y pegar. En esta etapa se sugiere editar desde el edito de **VSC**.
-
----
-
-#### 🚨 El catálogo se imprimio en blanco y negro
-
-Si el libro despues de pasar por el ejecutable `../catalogo_base.py` notas que se ve en blanco y negro. Entonces es necesario ejecutar el siguiente bloque de comandos editando los nombres correspondientes.
-
-```
-cd ~/books-label/
-pakar_convertir fase_2/libros/<catalogo_c_forms>.pdf fase_2/libros/<catalgo_temp_rgp>.pdf
+```json
+"etiqueta_color_rgb": [0, 0, 1],
 ```
 
-Antes de ejecutar, edita `<cat_nuevo_rgb>.pdf` por el nombre del nuevo catalogo, y `<cat_blanco_negro>.pdf` por el catalogo con el `forms` (el que se imprime en blanco y negro).
+- [ ] Ejecutar el programa 👇
+
+```bash
+python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.json
+```
+
+- [ ] Abrir `fase_2/salidas/<catalogo_temp>.pdf` y verificar que los cambios se vean bien.
+- [ ] Si hay que mover algo, ajustar el JSON y volver a ejecutar. En esta etapa es más rápido editarlo directamente en **VSC**.
+
+#### 🚨 Si el catálogo sale en blanco y negro
+
+- [ ] Convertir el catálogo original con este comando. Primero va el que sale en blanco y negro; después, el nombre del nuevo:
+
+```bash
+cd ~/books-label
+pakar_convertir fase_2/libros/<catalogo_temp>.pdf fase_2/libros/<catalogo_temp_rgb>.pdf
+```
+
+- [ ] Cambiar `pdf_input` en el JSON por `libros/<catalogo_temp_rgb>.pdf` y volver a ejecutar.
 
 ---
 
@@ -361,37 +375,37 @@ Antes de ejecutar, edita `<cat_nuevo_rgb>.pdf` por el nombre del nuevo catalogo,
 
 > **Objetivo:** encontrar la combinación de parámetros que detecta más IDs.
 
-- [ ] Mantener modo prueba activo. Usar entre **20 a 30 páginas**.
-- [ ] Desactivar doble pasada durante esta etapa.
-- [ ] Probar a lo más las 6 combinaciones siguietes:
+- [ ] Mantener activo el modo prueba, con **20 a 30 páginas**.
+- [ ] Desactivar la doble pasada durante esta etapa.
+- [ ] Probar las combinaciones siguientes; con estas seis es suficiente:
 
 | # | DPI | PSM | Cuándo usarla |
 |---|:---:|:---:|---|
-| 1 | 200 | 6 | Punto de partida — catálogo limpio |
+| 1 | 200 | 6 | Punto de partida: catálogo limpio |
 | 2 | 200 | 11 | IDs dispersos o página completa |
 | 3 | 200 | 4 | Catálogo en columnas de texto |
 | 4 | 250 | 6 | PDF de baja resolución |
 | 5 | 250 | 11 | IDs dispersos con más resolución |
-| 6 | 300 | 11 | Máxima resolución — catálogo muy degradado |
+| 6 | 300 | 11 | Máxima resolución: catálogo muy degradado |
 
-- [ ] El dato clave de cada corrida es **Etiquetas** — no el porcentaje.
-- [ ] Registrar los resultados. Los logs se guardan en `fase_2/diagnosticos/`.
+- [ ] Anotar el número de **Etiquetas** que muestra la terminal en cada prueba. Ese es el dato clave, no el porcentaje.
 
-**Última prueba antes de aplicar doble pasada**
+**Última prueba antes de aplicar la doble pasada**
 
-- [ ] Si ya encontraste la mejor combinación entre `dpi`, `psm`, puedes intentar cambiar `constraste`, `nitidez` como prueba final (no garantiza mejora).
+- [ ] Con la mejor combinación de `dpi` y `psm`, probar a subir `contraste` y `nitidez`. No garantiza una mejora:
 
-```
-"contraste":     2.5 → 3.0,
-"nitidez":       2.0 → 2.5,
-```
+| Parámetro | Valor inicial | Valor de prueba |
+|---|:---:|:---:|
+| `contraste` | 2.5 | 3.0 |
+| `nitidez` | 2.0 | 2.5 |
+
 ---
 
 ### Etiquetado final
 
 > **Objetivo:** procesar el catálogo completo con la configuración ganadora.
 
-- [ ] Configurar las carátulas con sus posiciones definitivas:
+- [ ] Colocar las carátulas en su posición definitiva:
 
 ```json
 "presentaciones": [
@@ -403,114 +417,191 @@ Antes de ejecutar, edita `<cat_nuevo_rgb>.pdf` por el nombre del nuevo catalogo,
 ]
 ```
 
-> Posición `2` = segunda página · `-1` = última página · `false` = desactivada
+> `2` = segunda página · `-1` = última página · `false` = desactivada
 
-- [ ] Desactivar modo prueba y activar doble pasada:
+- [ ] Desactivar el modo prueba y activar la doble pasada:
+
 ```json
 "paginas_prueba": false,
 "ocr_doble_pasada": true
 ```
 
-- [ ] Ejecutar el script:
-  ```bash
-  python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp.json>
-  ```
----
+- [ ] Ejecutar el programa:
+
+```bash
+python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.json
+```
 
 ### Leer el semáforo
 
 | Resultado | Acción |
 |-----------|--------|
-| 🟢 **VERDE** — 85% o más | Revisar el PDF visualmente, listo para publicar en Whatsapp |
-| 🟡 **AMARILLO** — 65% a 84% | Si las pruebas has sido exhaustivas, puedes publicar |
-| 🔴 **ROJO** — menos de 65% | No publicar — Compartirlo con tu colaborador |
+| 🟢 **VERDE** — 85 % o más | Revisar el PDF visualmente; está listo para publicar |
+| 🟡 **AMARILLO** — 65 % a 84 % | Se puede publicar si ya se probaron todas las combinaciones |
+| 🔴 **ROJO** — menos de 65 % | No publicar; revisarlo con Gabriel |
 
-- [ ] Existe un fichero `ocr_diagnostico.sh` que puede tratar de encontrar el por que no lee el `ID`, si la tasa es baja (semaforo rojo) pidele a Gabriel que lo revise. 
+- [ ] Con el catálogo revisado y aprobado, **termina la fase 2** 🎉.
 
 ---
 
 ## 📲 FASE 3 — Publicar al cliente
 
-> **Estado:** canal actual es Dropbox + WhatsApp Business.
-> Se evalúa migrar a GitHub Pages o portal web para visualización directa.
+> **Objetivo:** que el cliente encuentre el catálogo en nuestro sitio y lo descargue con un clic.
+>
+> 🌐 **Sitio oficial:** https://boutique-zepeda.vercel.app/catalogos
 
-⚠️ Módulo en desarrollo, no hay algo que hacer para esta etapa
+El programa de esta fase sube el PDF a internet, comprueba que el enlace funcione y actualiza la tarjeta del catálogo en el sitio. No mueve ni borra tus archivos.
 
-### Mover el archivo
+### Preparar la máquina (solo la primera vez)
 
-- [ ] Copiar el PDF final desde `fase_2/salidas/` al directorio de la marca:
-  ```
-  ~/boutique_zepeda/<marca>/catalogos_etiquetados/
-  ```
+- [ ] Instalar `gh`, el programa que conecta con GitHub, e iniciar sesión:
 
-### Subir a Dropbox
+```bash
+sudo apt install gh
+gh auth login
+```
 
-- [ ] Subir a 🗳️ Dropbox: `Inicio > <marca> > catalogos`
-- [ ] Copiar el enlace generado.
-- [ ] Pegar en VSC en el archivo `~/books-label/prompts/notas_operativas.md`
-- [ ] Cambiar el último carácter del enlace: `0` → `1`
+> Opciones: `GitHub.com` → `SSH` → `Login with a web browser`.
 
-### Comprimir el enlace
+### Guardar la versión final
 
-- [ ] Entrar a [bitly.com](https://bitly.com) → `Create new` → pegar el enlace modificado.
+En `fase_2/salidas/` se juntan las pruebas y las versiones finales. Solo se publica la versión final.
 
-> 🥺 Bitly tiene límite mensual. Contamos con 3 cuentas — si se agotan, usar el enlace largo directamente.
+- [ ] Mover el PDF final a la carpeta de su proveedor y temporada:
 
-- [ ] Copiar el enlace corto y pegarlo en `notas_operativas.md`.
+```bash
+mv ~/books-label/fase_2/salidas/<catalogo_temp>.pdf ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/cat_precios/<temporada>/
+```
 
-### Crear el artículo en WhatsApp Business
+> La carpeta importa: de ahí el programa toma el proveedor y la temporada.
+> Por ejemplo: `Price_Shoes/cat_precios/oi26/`.
 
-- [ ] Capturar 10 recortes del catálogo con **Flameshot**. Guardar en:
-  `~/boutique_zepeda/<marca>/carrusel` con nombres `1.png, 2.png, ..., 10.png`
+### Publicar el catálogo
 
-- [ ] Desde **WhatsApp Business Desktop**: `Herramientas > Catálogo > Añadir artículo nuevo`
-- [ ] Cargar las 10 capturas.
-- [ ] Completar los campos:
+- [ ] Traer la última versión del sitio:
+
+```bash
+git -C ~/GitHub/boutique-zepeda-site pull
+```
+
+- [ ] Ejecutar el programa:
+
+```bash
+cd ~/books-label
+python3 fase_3/publicar.py ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/cat_precios/<temporada>/<catalogo_temp>.pdf
+```
+
+- [ ] Responder las preguntas. `Enter` acepta lo que aparece entre corchetes `[ ]`:
+
+| Pregunta | Qué responder |
+|---|---|
+| **Proveedor** | El número de la lista |
+| **Temporada** | El número de la lista. Si la portada del catálogo dice otra, manda la portada |
+| **Categoría** | El nombre que verá el cliente, por ejemplo `Botas` |
+
+> Para reemplazar un catálogo que ya está en el sitio, escribe la categoría tal como aparece en pantalla.
+> Si escribes un nombre nuevo, se crea otra tarjeta.
+
+- [ ] Revisar el resumen y responder `s` para publicar.
+- [ ] Esperar el mensaje **✅ Catálogo subido y tarjeta actualizada**. Los catálogos pesados tardan varios minutos; no cierres la terminal.
+
+¿Hay más catálogos? Repite estos pasos con cada uno y continúa cuando termines con todos.
+
+### Actualizar el sitio
+
+El PDF ya está en internet, pero el cliente verá el cambio hasta que se actualice el sitio:
+
+```bash
+cd ~/GitHub/boutique-zepeda-site
+git add CATALOGOS
+git commit -m "Catálogos: <proveedor> <categoría>"
+git push
+```
+
+- [ ] Esperar un par de minutos y abrir 👉 https://boutique-zepeda.vercel.app/catalogos
+- [ ] Comprobar que la tarjeta muestre la portada, la categoría y la temporada correctas.
+- [ ] Presionar **Descargar PDF** y abrir el archivo, de preferencia desde el celular.
+
+### Otras tareas
+
+| Quiero… | Cómo |
+|---|---|
+| Ver qué haría el programa, sin publicar | Agregar `--simular` al final del comando |
+| Corregir un catálogo ya publicado | Publicarlo otra vez con la misma categoría y temporada. El PDF se reemplaza y el enlace no cambia |
+| Cambiar la portada por la primera página del PDF | Agregar `--portada` al final del comando |
+| Agregar una temporada nueva | Copiar una línea de `temporadas` en `fase_3/config/config_publicar.json` y editarla |
+
+### 🚨 Si algo falla al publicar
+
+| Mensaje | Qué hacer |
+|---|---|
+| `Falta gh` o `gh no tiene una sesión válida` | Repetir [Preparar la máquina](#preparar-la-máquina-solo-la-primera-vez) |
+| `Este PDF no está en cat_precios/` | Mover el PDF final a su carpeta y volver a ejecutar |
+| `El sitio tiene cambios en GitHub sin bajar` | Ejecutar el comando `git … pull` que aparece en pantalla |
+| `Falló la subida` o `El enlace no quedó bien` | Revisar el internet y repetir el mismo comando |
+| `no tiene permiso de escritura` | Avisar a Gabriel |
+
+### Compartir en WhatsApp Business
+
+El enlace siempre es el mismo, así que el artículo se crea una sola vez por catálogo.
+
+- [ ] Capturar 10 recortes del catálogo con **Flameshot** y guardarlos como `1.png`, `2.png`, …, `10.png`.
+- [ ] En **WhatsApp Business Desktop**: `Herramientas > Catálogo > Añadir artículo nuevo`
+- [ ] Cargar las 10 capturas y completar los campos:
+
   - **Nombre:** nombre del catálogo o proveedor
   - **Descripción:**
     ```
-    Da clic en el enlace 👇 para descargar el catálogo, espera o confirma la descarga. ✅️ Revisa tu carpeta de descargas.
+    Da clic en el enlace 👇, elige tu catálogo y presiona Descargar PDF. ✅ Revisa tu carpeta de descargas.
     ```
-  - **Enlace:** pegar el link de Bitly → **Guardar**
+  - **Enlace:** `https://boutique-zepeda.vercel.app/catalogos`
 
-> **Nota — WhatsApp Business en móvil**
+- [ ] Presionar **Guardar**. Con esto **termina la fase 3** 🚀.
+
+> **WhatsApp Business en el celular**
 >
-> Si la aplicación de escritorio falla, usar el dispositivo Android. Las imágenes están en:
+> Si la aplicación de escritorio falla, usa el celular Android. Las imágenes enviadas están en:
 > ```
 > Almacenamiento interno > Android > media > com.whatsapp > WhatsApp > Media > WhatsApp Images > Sent
 > ```
 
 ---
 
-## 🆘 Árbol de decisión ante resultados adversos
+## 🆘 ¿Qué hago si el resultado no es el esperado?
 
 ```
-¿La extracción o el semáforo no son verdes?
-              ↓
-  Revisar el output en consola — ¿el error es claro?
-       ↙                              ↘
-      Sí                               No
-      ↓                                 ↓
-  Ajustar config               Ejecutar diagnostico.py
-  y volver a intentar          y compartir con Claude
+¿La extracción, el semáforo o la publicación no salieron bien?
+                          ↓
+      Revisar la terminal: ¿el mensaje es claro?
+            ↙                            ↘
+           Sí                             No
+           ↓                               ↓
+   Corregir el JSON o el          Copiar el mensaje completo
+   archivo y reintentar           y compartirlo con Gabriel
 ```
 
 > El proceso está diseñado para acompañarte en cada paso.
-> Cualquier duda es válida — consultar siempre es la decisión correcta.
+> Cualquier duda es válida: consultar siempre es la decisión correcta.
 
 ---
 
-## 🔄 Sincronización con Gabriel
+## 🔄 Al terminar el día
 
-Siempre ejecutar sync **antes de empezar** y **al terminar** el trabajo del día.
-Desde **Tilix** o la terminal integrada de VSC:
+Ejecuta `sync.sh` **antes de empezar** y **al terminar**, desde **Tilix** o la terminal de VSC:
 
 ```bash
 cd ~/books-label && bash sync.sh
 ```
 
-Si en algún momento las dos máquinas modifican el mismo archivo, el script conserva tu versión automáticamente; no tienes que resolver nada. Si aparece **❌ Sin conexión con GitHub**, revisa el internet y vuelve a correrlo.
+| Mensaje | Qué significa |
+|---|---|
+| ✅ `Sync completado` | Todo está guardado y compartido |
+| 📌 `Conflicto en … se conserva la versión de envy` | Las dos máquinas cambiaron el mismo archivo. Ya quedó resuelto; no hay que hacer nada |
+| ❌ `Sin conexión con GitHub` | Revisar el internet y volver a ejecutarlo |
+| ❌ `GitHub no aceptó la subida` | Los cambios siguen guardados en la máquina. Avisar a Gabriel |
+
+> `sync.sh` solo sincroniza `books-label`. El sitio web se actualiza con los pasos de la fase 3.
 
 ---
 
-*Última revisión: 03-2026 · books-label*
+*Última revisión: diciembre de 2026 · books-label*

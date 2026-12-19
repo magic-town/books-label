@@ -22,6 +22,9 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 
 # Fase 2 — etiquetar catálogo (usar una copia de config_base.json por catálogo)
 python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo>.json
+
+# Fase 3 — publicar el PDF final en el sitio (--simular no sube ni escribe)
+python3 fase_3/publicar.py <catalogo_final.pdf>
 ```
 
 - Dependencias de sistema: `tesseract-ocr` (+`tesseract-ocr-spa`), `poppler-utils`, `ghostscript` (ver `fase_2/docs/SETUP.md`). El hardware de Sonia es un i5 Ivy Bridge sin AVX2: **no introducir PyTorch/EasyOCR** ni dependencias que requieran AVX2.
@@ -39,7 +42,9 @@ Pipeline en fases, cada una un script autónomo dirigido por un JSON (`--config`
 
 Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcionan sin importar dónde esté clonado el repo. `pdf_input` del JSON se resuelve relativo a `fase_1/`; de `excel_output` solo se usa el nombre del archivo.
 
-**Fase 2** (`fase_2/catalogo_base.py`): clase única `EtiquetadorCatalogo`; `marcar()` es la única entrada pública. Todas las rutas del JSON (`pdf_input`, `excel_input`, `pdf_output`, `logo_path`, `presentaciones[].path`) se resuelven relativas a `fase_2/`. Por página: pdf2image → preprocesado Pillow → Tesseract (+ pasada invertida opcional, fusionada en `_fusionar_tokens`) → reconstrucción de tokens partidos → `_buscar_id` (exacto → ventana deslizante) → capa ReportLab fusionada con PyPDF2 → normalización con Ghostscript. Los logs solo van a consola. La variación por proveedor está concentrada en `_build_id_pattern`, `_extraer_id_candidato` y `_reconstruir_tokens` según `id_proveedor` (`PS`, `Pakar`, `Cklass`, `Otro`). Resumen técnico de ambas fases en `fase_2/docs/ARQUITECTURA.md`. En producción: Price Shoes y Pakar; Cklass y Fase 3 están pendientes.
+**Fase 2** (`fase_2/catalogo_base.py`): clase única `EtiquetadorCatalogo`; `marcar()` es la única entrada pública. Todas las rutas del JSON (`pdf_input`, `excel_input`, `pdf_output`, `logo_path`, `presentaciones[].path`) se resuelven relativas a `fase_2/`. Por página: pdf2image → preprocesado Pillow → Tesseract (+ pasada invertida opcional, fusionada en `_fusionar_tokens`) → reconstrucción de tokens partidos → `_buscar_id` (exacto → ventana deslizante) → capa ReportLab fusionada con PyPDF2 → normalización con Ghostscript. Los logs solo van a consola. La variación por proveedor está concentrada en `_build_id_pattern`, `_extraer_id_candidato` y `_reconstruir_tokens` según `id_proveedor` (`PS`, `Pakar`, `Cklass`, `Otro`). Resumen técnico de ambas fases en `fase_2/docs/ARQUITECTURA.md`. En producción: Price Shoes y Pakar; Cklass está pendiente.
+
+**Fase 3** (`fase_3/publicar.py`, solo biblioteca estándar): sube el PDF final a GitHub Releases de `magic-town/bz-catalogos` con `gh` y actualiza `CATALOGOS/catalogos.json` y la portada en el repo `boutique-zepeda-site`. Proveedor y temporada se deducen de la ruta `<Proveedor>/cat_precios/<temporada>/`; las equivalencias están en `fase_3/config/config_publicar.json`. `fase_2/salidas/` mezcla pruebas y versiones finales: Sonia decide cuál es la final y la mueve a mano a `cat_precios/`, así que nada debe publicar ni limpiar `salidas/` automáticamente. `bz-catalogos` es público: nunca subir ahí originales ni listas de precios del proveedor.
 
 **Paneles HTML** (`fase_2/config/configurador.html`, `fase_1/config/archivo/panel_extraer_campos.html`): Sonia los usa para generar el JSON y lo pega en el config. Si se agrega o renombra una clave del JSON, actualizar también el configurador y `docs/CHECKLIST.md`.
 
@@ -76,7 +81,7 @@ Módulo testeado y funcional. Esta sujeto a los formatos `pdf` de los proveedore
 Módulo funcional en producción. Toma el catálogo PDF del proveedor y la lista de precios validada, detecta los IDs de producto mediante OCR y estampa el precio de venta de la boutique sobre cada artículo. El resultado es un PDF listo para distribuir. Soporta actualmente Price Shoes, Pakar y Cklass en integración.
 
 **Fase 3 — Distribución y canal de venta**
-Módulo en definición. Hoy la distribución opera a través de Dropbox y WhatsApp Business mediante enlaces de descarga. El objetivo es reemplazar ese flujo por una plataforma web donde el cliente navegue los catálogos directamente — sin descargas, sin fricción. Las opciones evaluadas son GitHub Pages para una solución inmediata y Vercel para un portal con mayor alcance y presencia a largo plazo.
+Módulo en uso. El canal oficial es el sitio web https://boutique-zepeda.vercel.app/catalogos: el cliente ve las portadas por proveedor y descarga el PDF. Los PDF se hospedan en los releases de `bz-catalogos`.
 
 ---
 
@@ -124,7 +129,7 @@ La escala del equipo es una restricción consciente, no una limitación. La arqu
 | Tema | Estado |
 |------|--------|
 | Validación del pipeline Fase 1 → Fase 2 | En pruebas — n corridas necesarias antes de automatizar |
-| Canal de distribución Fase 3 | En definición — GitHub Pages vs. Vercel |
+| Limpieza con comandos de `lista_cruda/`, `libros/` y `precios/` | Pendiente — irá en `fase_3/`; `salidas/` queda manual |
 | Soporte Pakar y Cklass en Fase 2 | En integración |
 | Nuevos proveedores | Declarables en `config_base.json` sin modificar el script |
 

@@ -1,0 +1,29 @@
+{
+    "_comentario": "Configuración de publicación — Fase 3 · Boutique Zepeda",
+    "_uso":        "python3 fase_3/publicar.py <catalogo_final.pdf>",
+
+    "repositorio": "magic-town/bz-catalogos",
+    "url_sitio":   "https://boutique-zepeda.vercel.app/catalogos",
+
+    "_rutas_sitio": "Se usa la primera que exista en esta máquina (envy, actuary)",
+    "rutas_sitio": [
+        "~/GitHub/boutique-zepeda-site",
+        "~/boutique-zepeda/boutique-zepeda-site"
+    ],
+
+    "_proveedores": "carpeta en proveedores/ : nombre en el sitio",
+    "proveedores": {
+        "Price_Shoes": "Price Shoes",
+        "Pakar":       "Pakar",
+        "Cklass":      "Cklass"
+    },
+
+    "_temporadas": "carpeta en cat_precios/ : etiqueta del release y texto de la tarjeta",
+    "temporadas": {
+        "oi26":  { "etiqueta": "oi-2026",   "texto": "Otoño-Invierno 2026" },
+        "26-27": { "etiqueta": "2026-2027", "texto": "2026-2027" },
+        "pv27":  { "etiqueta": "pv-2027",   "texto": "Primavera-Verano 2027" }
+    },
+
+    "ancho_portada": 600
+}
