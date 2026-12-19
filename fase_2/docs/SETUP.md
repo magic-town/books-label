@@ -45,6 +45,17 @@ tesseract --version     # debe mostrar 5.3.x o superior
 python3 --version       # debe mostrar 3.10 o superior
 ```
 
+### Preparar la máquina para la Fase 3 (solo la primera vez)
+
+Instalar `gh`, el programa que conecta con GitHub, e iniciar sesión:
+
+```bash
+sudo apt install gh
+gh auth login
+```
+
+> Opciones: `GitHub.com` → `SSH` → `Login with a web browser`.
+
 ---
 
 ## 2. Estructura del proyecto

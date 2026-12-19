@@ -458,17 +458,6 @@ python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.js
 
 El programa de esta fase sube el PDF a internet, comprueba que el enlace funcione y actualiza la tarjeta del catálogo en el sitio. No mueve ni borra tus archivos.
 
-### Preparar la máquina (solo la primera vez)
-
-- [ ] Instalar `gh`, el programa que conecta con GitHub, e iniciar sesión:
-
-```bash
-sudo apt install gh
-gh auth login
-```
-
-> Opciones: `GitHub.com` → `SSH` → `Login with a web browser`.
-
 ### Guardar la versión final
 
 En `fase_2/salidas/` se juntan las pruebas y las versiones finales. Solo se publica la versión final.
@@ -541,7 +530,7 @@ git push
 
 | Mensaje | Qué hacer |
 |---|---|
-| `Falta gh` o `gh no tiene una sesión válida` | Repetir [Preparar la máquina](#preparar-la-máquina-solo-la-primera-vez) |
+| `Falta gh` o `gh no tiene una sesión válida` | Repetir [Preparar la máquina](../fase_2/docs/SETUP.md#preparar-la-máquina-para-la-fase-3-solo-la-primera-vez) |
 | `Este PDF no está en cat_precios/` | Mover el PDF final a su carpeta y volver a ejecutar |
 | `El sitio tiene cambios en GitHub sin bajar` | Ejecutar el comando `git … pull` que aparece en pantalla |
 | `Falló la subida` o `El enlace no quedó bien` | Revisar el internet y repetir el mismo comando |
