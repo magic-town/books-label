@@ -34,7 +34,7 @@
 🔄 Sincroniza los cambios entre las dos máquinas:
 
 ```bash
-cd ~/books-label && bash sync.sh
+sube_cambios
 ```
 
 ---
@@ -593,10 +593,10 @@ El enlace siempre es el mismo, así que el artículo se crea una sola vez por ca
 
 ## 🔄 Al terminar el día
 
-Ejecuta `sync.sh` **antes de empezar** y **al terminar**, desde **Tilix** o la terminal de VSC:
+Ejecuta `sube_cambios` **antes de empezar** y **al terminar**, desde **Tilix** o la terminal de VSC:
 
 ```bash
-cd ~/books-label && bash sync.sh
+sube_cambios
 ```
 
 | Mensaje | Qué significa |
@@ -606,7 +606,7 @@ cd ~/books-label && bash sync.sh
 | ❌ `Sin conexión con GitHub` | Revisar el internet y volver a ejecutarlo |
 | ❌ `GitHub no aceptó la subida` | Los cambios siguen guardados en la máquina. Avisar a Gabriel |
 
-> `sync.sh` solo sincroniza `books-label`. El sitio web se actualiza con los pasos de la fase 3.
+> `sube_cambios` solo sincroniza `books-label`. El sitio web se actualiza con los pasos de la fase 3.
 
 ---
 

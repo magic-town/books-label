@@ -179,17 +179,31 @@ El script sube el PDF, comprueba el enlace y actualiza la tarjeta del sitio. El 
 
 ## Sincronización entre máquinas
 
-Sonia (`envy`) y Gabriel (`actuary`) trabajan sobre el mismo repositorio desde máquinas distintas, conectadas por Tailscale y con la misma cuenta de GitHub. Antes de empezar y al terminar el día:
+Sonia (`envy`) y Gabriel (`actuary`) trabajan sobre el mismo repositorio desde máquinas distintas, conectadas por un túnel de Tailscale siempre abierto, sin contraseña en ninguno de los dos sentidos:
+
+| Máquina | Usuario | Ruta del repo | Entrar desde la otra |
+|---|---|---|---|
+| `envy` | `sonia` | `~/books-label` | `ssh sonia@envy` |
+| `actuary` | `gabriel` | `~/boutique-zepeda/books-label` | `ssh gabriel@actuary` |
+
+Antes de empezar y al terminar el día, en cualquiera de las dos:
 
 ```bash
-bash sync.sh
+sube_cambios
 ```
 
-Las dos máquinas entran a GitHub por SSH (`git@github.com:magic-town/books-label.git`). `sync.sh` solo sincroniza este repositorio; el sitio se sube aparte.
+Es un alias de `sync.sh` definido en el `~/.bashrc` de cada máquina; solo cambia la ruta:
+
+```bash
+alias sube_cambios='cd ~/books-label && bash sync.sh'                    # envy
+alias sube_cambios='cd ~/boutique-zepeda/books-label && bash sync.sh'    # actuary
+```
+
+Las dos máquinas entran a GitHub por SSH (`git@github.com:magic-town/books-label.git`) con la misma clave, que GitHub reconoce como `gabrielfernando01`, colaborador del repositorio de `magic-town`. `sync.sh` solo sincroniza este repositorio; el sitio se sube aparte.
 
 El script hace commit de todo lo local (con el nombre de la máquina y la fecha), integra `origin/main` y hace push a `main`. Si las dos máquinas cambiaron lo mismo (conflicto), se conserva automáticamente la versión de Sonia (`envy`), en cualquier archivo, y el sync sigue. La otra versión no se pierde: queda en el historial, y el commit de sync dice qué archivos se resolvieron así y en qué commit está lo descartado (`git log --grep 'conflictos a favor'`). Solo se detiene si no hay conexión con GitHub.
 
-Para evitar conflictos en las tablas de Fase 1, quien extraiga debe correr `bash sync.sh` justo antes y justo después de la extracción.
+Para evitar conflictos en las tablas de Fase 1, quien extraiga debe correr `sube_cambios` justo antes y justo después de la extracción.
 
 ---
 

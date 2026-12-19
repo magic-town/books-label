@@ -30,7 +30,22 @@ python3 fase_3/publicar.py <catalogo_final.pdf>
 - Dependencias de sistema: `tesseract-ocr` (+`tesseract-ocr-spa`), `poppler-utils`, `ghostscript` (ver `fase_2/docs/SETUP.md`). El hardware de Sonia es un i5 Ivy Bridge sin AVX2: **no introducir PyTorch/EasyOCR** ni dependencias que requieran AVX2.
 - No hay tests, linter ni build. La validación es por corrida real: en Fase 1, las métricas de registros por página y `desviacion_alerta`; en Fase 2, el semáforo de tasa de etiquetado (verde ≥85 %, amarillo 65–84 %, rojo <65 %). Para iterar rápido en Fase 2 usar `"paginas_prueba": N` y `"ocr_doble_pasada": false`.
 - Los comandos del "Inicio rápido" de `README.md` (`scripts/`, `configs/`) están desactualizados; las rutas vigentes son `fase_1/` y `fase_2/`. La guía operativa real es `docs/CHECKLIST.md`.
-- `sync.sh` hace `git add -A` y commit, luego `git pull` de `origin/main` y `git push origin main`. Cualquier conflicto se resuelve con la versión de la máquina de Sonia (`SONIA_HOST=envy`) sin detenerse, porque Sonia no resuelve conflictos; lo descartado queda en el commit que nombra el mensaje `conflictos a favor de envy`. No ejecutarlo sin que el usuario lo pida.
+- `sync.sh` hace `git add -A` y commit, luego `git fetch` + `git merge` de `origin/main` y `git push origin main`. Cualquier conflicto se resuelve con la versión de la máquina de Sonia (`SONIA_HOST=envy`) sin detenerse, porque Sonia no resuelve conflictos; lo descartado queda en el commit que nombra el mensaje `conflictos a favor de envy`. No ejecutarlo sin que el usuario lo pida.
+
+### Dos máquinas
+
+El repo se trabaja en paralelo desde dos máquinas, unidas por un túnel de Tailscale siempre abierto y sin contraseña en ambos sentidos:
+
+| Máquina | Usuario | Ruta del repo | Entrar desde la otra |
+|---|---|---|---|
+| `envy` | `sonia` | `~/books-label` | `ssh sonia@envy` |
+| `actuary` | `gabriel` | `~/boutique-zepeda/books-label` | `ssh gabriel@actuary` |
+
+- **Cruzar el túnel:** si el usuario dice que `sonia` o `gabriel` tiene un problema, entrar por SSH a esa máquina a revisarlo, sin pedir permiso para cruzar. Comprobar antes con `hostname` en cuál se está.
+- **GitHub:** ambas usan la misma clave SSH, que GitHub reconoce como `gabrielfernando01`, colaborador de `magic-town/books-label`. Ver ese nombre al autenticar es lo correcto. El repo es público: no escribir en él IP, claves ni correos personales.
+- **Commit y push, en cualquiera de las dos:** preguntar antes de hacer commit, avisar cuando esté hecho e invitar al push, que normalmente hace el usuario.
+- **`sube_cambios`** es el alias de `sync.sh` en el `~/.bashrc` de cada máquina (solo cambia la ruta). Hace commit de todo **y** push: autorizar un commit no autoriza correrlo.
+- **Punto delicado:** las dos máquinas pueden pisarse en `fase_1/salida/*.xlsx`, que son binarios y no se pueden fusionar. `sync.sh` ya lo contempla (gana `envy`); conservar ese criterio. Quien extraiga corre `sube_cambios` justo antes y justo después.
 
 ### Arquitectura
 
