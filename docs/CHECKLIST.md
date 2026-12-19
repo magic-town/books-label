@@ -444,6 +444,12 @@ python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.js
 
 ---
 
+<div align="center">
+  <img src="../imagenes/asset_repo/cover_fase3.png"
+       alt="Fase 3 — Publicar al cliente"
+       width="85%"/>
+</div>
+
 ## 📲 FASE 3 — Publicar al cliente
 
 > **Objetivo:** que el cliente encuentre el catálogo en nuestro sitio y lo descargue con un clic.
