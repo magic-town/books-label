@@ -109,15 +109,19 @@ source venv_catalogo/bin/activate
 
 - [ ] Comprobar que `<lista_catalogo_temp>.pdf` aparece en `fase_1/lista_cruda/` y que el `venv` está activado.
 
+<br>
+
 <div align="center">
 <img src="../imagenes/asset_repo/init_vsc.png"
      alt="VSC con la lista cargada y el entorno virtual activado"
-     width="90%"/>
+     width="75%"/>
 </div>
 
 ### Configurar el JSON
 
 - [ ] Elegir el archivo JSON del proveedor en `fase_1/config/`: `config_price.json` o `config_pakar.json`.
+
+<br>
 
 <div align="center">
 <img src="../imagenes/asset_repo/fase_1.png"
@@ -125,7 +129,11 @@ source venv_catalogo/bin/activate
      width="85%"/>
 </div>
 
+<br>
+
 - [ ] Capturar los parámetros:
+
+<br>
 
 | Parámetro | Qué escribir |
 |---|---|
@@ -135,6 +143,8 @@ source venv_catalogo/bin/activate
 | `excel_output` | `precios/<lista_catalogo_temp>.xlsx` |
 | `marcar_importados` | Solo Price Shoes: `true` si el catálogo es de importados; si no, `false` |
 | `marcar_premium` | Solo Pakar: `true` si el catálogo es premium; si no, `false` |
+
+<br>
 
 <div align="center">
 <img src="../imagenes/asset_repo/fichero_json.png"
@@ -146,6 +156,8 @@ source venv_catalogo/bin/activate
 
 - [ ] Cerrar `tabla_<proveedor>.xlsx` si está abierta.
 - [ ] Ejecutar el programa 🐍 del proveedor:
+
+<br>
 
 **🔵 Price Shoes**
 
@@ -279,11 +291,15 @@ Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_S
 | `fase_2/precios/<lista_catalogo_temp>.xlsx` | Se generó en la fase 1 |
 | `fase_2/libros/<catalogo_temp>.pdf` | Se copió al preparar los archivos de la fase 1 |
 
+<br>
+
 <div align="center">
 <img src="../imagenes/asset_repo/fase_2.png"
      alt="Catálogo y lista de precios en la fase 2"
      width="100%"/>
 </div>
+
+<br>
 
 - [ ] Si falta el catálogo, copiarlo:
 
@@ -291,7 +307,7 @@ Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_S
 cp ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/cat_originales/<temporada>/<catalogo_temp>.pdf ~/books-label/fase_2/libros/
 ```
 
-- [ ] Comprobar en la terminal (`Ctrl + J`) que el entorno virtual está activado. Si no lo está:
+- [ ] Comprobar en la terminal (`Ctrl + J`) que el entorno virtual `venv_catalogo` está activado. Si no lo está activalo con:
 
 ```bash
 source venv_catalogo/bin/activate
@@ -309,19 +325,27 @@ source venv_catalogo/bin/activate
 
 - [ ] Elegir el proveedor del catálogo.
 
+<br>
+
 <div align="center">
 <img src="../imagenes/asset_repo/proveedores00.png"
      alt="Selección del proveedor en el configurador"
      width="100%"/>
 </div>
 
+<br>
+
 - [ ] Capturar los archivos de entrada y el de salida.
+
+<br>
 
 <div align="center">
 <img src="../imagenes/asset_repo/configurador.png"
      alt="Archivos de entrada y salida en el configurador"
      width="85%"/>
 </div>
+
+<br>
 
 - [ ] Elegir la publicidad del proveedor con el panel de botones.
 
@@ -412,7 +436,7 @@ pakar_convertir fase_2/libros/<catalogo_temp>.pdf fase_2/libros/<catalogo_temp_r
     {"path": "../imagenes/logos/portada_01.pdf", "posicion": 2},
     {"path": "../imagenes/logos/portada_02.pdf", "posicion": 3},
     {"path": "../imagenes/logos/portada_03.pdf", "posicion": 4},
-    {"path": "../imagenes/logos/portada_04.pdf", "posicion": 250},
+    {"path": "../imagenes/logos/portada_04.pdf", "posicion": 5},
     {"path": "../imagenes/logos/portada_05.pdf", "posicion": -1}
 ]
 ```
@@ -456,11 +480,11 @@ python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.js
 >
 > 🌐 **Sitio oficial:** https://boutique-zepeda.vercel.app/catalogos
 
-El programa de esta fase sube el PDF a internet, comprueba que el enlace funcione y actualiza la tarjeta del catálogo en el sitio. No mueve ni borra tus archivos.
+Esta fase sube el PDF a internet, comprueba que el enlace funcione y actualiza la tarjeta del catálogo en el sitio. No mueve ni borra tus archivos.
 
 ### Guardar la versión final
 
-En `fase_2/salidas/` se juntan las pruebas y las versiones finales. Solo se publica la versión final.
+`fase_2/salidas/` contiene las pruebas y las versiones finales. Solo se publica la versión final.
 
 - [ ] Mover el PDF final a la carpeta de su proveedor y temporada:
 
@@ -468,6 +492,7 @@ En `fase_2/salidas/` se juntan las pruebas y las versiones finales. Solo se publ
 mv ~/books-label/fase_2/salidas/<catalogo_temp>.pdf ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/cat_precios/<temporada>/
 ```
 
+> [!NOTE]
 > La carpeta importa: de ahí el programa toma el proveedor y la temporada.
 > Por ejemplo: `Price_Shoes/cat_precios/oi26/`.
 
