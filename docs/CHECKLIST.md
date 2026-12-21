@@ -8,6 +8,8 @@
        width="85%"/>
 </div>
 
+<br>
+
 | Fase | Empiezas con | Terminas con |
 |---|---|---|
 | [📋 Fase 1 — Extraer los precios](#-fase-1--extraer-los-precios) | Lista de precios del proveedor (PDF) | `fase_2/precios/<lista_catalogo_temp>.xlsx` |
@@ -200,9 +202,9 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 
 - [ ] Comprobar que se generó `fase_2/precios/<lista_catalogo_temp>.xlsx`. Con esto **termina la fase 1** 😉.
 
-### Consultar la tabla de precios
+### ⚡ Consultar la tabla de precios
 
-Las tablas `tabla_price.xlsx` y `tabla_pakar.xlsx` son nuestra fuente principal de consulta. Se llenan solas: cada ejecución agrega sus registros al final, así que no es necesario abrirlas ni validarlas cada vez.
+Las tablas `tabla_price.xlsx` y `tabla_pakar.xlsx` son los precios aplicados a nuestros productos, es información sensible, manéjala como tal.
 
 <div align="center">
 <img src="../imagenes/asset_repo/excel.webp"
@@ -290,7 +292,7 @@ Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_S
 
 <br>
 
-- [ ] Si falta el catálogo, copiarlo:
+- [ ] Si falta el catálogo, cópialo:
 
 ```bash
 cp ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>/cat_originales/<temporada>/<catalogo_temp>.pdf ~/books-label/fase_2/libros/
@@ -373,11 +375,18 @@ python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.js
 
 #### 🚨 Si el catálogo sale en blanco y negro
 
-- [ ] Convertir el catálogo original con este comando. Primero va el que sale en blanco y negro; después, el nombre del nuevo:
+- [ ] Convertir el catálogo original con el comando de tu máquina. Primero va el que sale en blanco y negro; después, el nombre del nuevo:
+
+**`sonia@envy`**
 
 ```bash
-cd ~/books-label
-pakar_convertir fase_2/libros/<catalogo_temp>.pdf fase_2/libros/<catalogo_temp_rgb>.pdf
+pakar_convertir ~/books-label/fase_2/libros/<catalogo_temp>.pdf ~/books-label/fase_2/libros/<catalogo_temp_rgb>.pdf
+```
+
+**`gabriel@actuary`**
+
+```bash
+pakar_convertir ~/boutique-zepeda/books-label/fase_2/libros/<catalogo_temp>.pdf ~/boutique-zepeda/books-label/fase_2/libros/<catalogo_temp_rgb>.pdf
 ```
 
 - [ ] Cambiar `pdf_input` en el JSON por `libros/<catalogo_temp_rgb>.pdf` y volver a ejecutar.
