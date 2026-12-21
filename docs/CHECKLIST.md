@@ -1,17 +1,6 @@
-<div align="center">
-<img src="../imagenes/asset_repo/cover_check.webp"
-     alt="Boutique Zepeda — Taller de Etiquetado"
-     width="85%"/>
-</div>
-
 # ✨ Guía de Etiquetado — Boutique Zepeda
 
-> Cada catálogo que etiquetas representa tiempo liberado y calidad entregada.
-> Sigue los pasos en orden: el proceso está diseñado para cuidarse solo.
-
----
-
-## 🗺️ ¿En qué etapa estoy?
+## 🗺️ Flujo de Publicación de Catálogos
 
 <div align="center">
   <img src="../imagenes/asset_repo/cover_fases.webp"
@@ -31,7 +20,7 @@
 
 ## Antes de iniciar
 
-🔄 Sincroniza los cambios entre las dos máquinas, desde cualquier terminal:
+🔄 Sincroniza los cambios entre las dos máquinas desde cualquier terminal:
 
 ```bash
 sube_cambios
