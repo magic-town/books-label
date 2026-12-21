@@ -501,7 +501,7 @@ mv ~/books-label/fase_2/salidas/<catalogo_temp>.pdf ~/boutique_zepeda/pto_montaj
 <div align="center">
 <img src="../imagenes/asset_repo/cat-final.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
-     width="85%"/>
+     width="95%"/>
 </div>
 
 <br>

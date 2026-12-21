@@ -299,8 +299,9 @@ def main():
 
     print(f"""✅ Catálogo subido y tarjeta actualizada.
    Falta publicar el sitio (puedes juntar varios catálogos en un solo commit):
-     cd {sitio}
-     git add CATALOGOS && git commit -m "Catálogos: {proveedor} {cat}" && git push
+     git -C {sitio} add CATALOGOS
+     git -C {sitio} commit -m "Catálogos: {proveedor} {cat}"
+     git -C {sitio} push
    Enlace para WhatsApp: {cfg['url_sitio']}""")
 
 
