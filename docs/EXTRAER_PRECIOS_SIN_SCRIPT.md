@@ -3,7 +3,7 @@
 > Este es un documento alterno para los casos en que al ejecutar `extraer_<proveedor>.py` da `ERROR`.
 
 <div align="center">
-<img src="../imagenes/asset_repo/ERROR.png"
+<img src="../imagenes/asset_repo/ERROR.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="85%"/>
 </div>
@@ -11,7 +11,7 @@
 - [ ] Elegimos algún LLM
 
 <div align="center">
-<img src="../imagenes/asset_repo/llm.png"
+<img src="../imagenes/asset_repo/llm.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="85%"/>
 </div>
@@ -102,7 +102,7 @@ IMPORTANTE: El tipo de datos para "CÓDIGO" debe ser texto, es decir, los valore
 puede verse similar a la siguiete pantalla 👇:
 
 <div align="center">
-<img src="../imagenes/asset_repo/screen_ods.png"
+<img src="../imagenes/asset_repo/screen_ods.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="85%"/>
 </div>
@@ -110,7 +110,7 @@ puede verse similar a la siguiete pantalla 👇:
 - [ ] Damos click en `+` para agregar una nueva hoja.
 
 <div align="center">
-<img src="../imagenes/asset_repo/precios_ods.png"
+<img src="../imagenes/asset_repo/precios_ods.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="85%"/>
 </div>
@@ -118,7 +118,7 @@ puede verse similar a la siguiete pantalla 👇:
 - [ ] Copia los `rotulos` y la fila `A2` de alguna página anterior, pegalos en la nueva página. El primer registro que copiamos es para copiar las fórmulas
 
 <div align="center">
-<img src="../imagenes/asset_repo/rotulos.png"
+<img src="../imagenes/asset_repo/rotulos.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="85%"/>
 </div>
@@ -132,7 +132,7 @@ puede verse similar a la siguiete pantalla 👇:
 File > New > Spreadsheet > Paste A1 > Save As > ~/books-label/fase_2/precios/<lista_catalogo_temp.xlsx>
 ```
 <div align="center">
-<img src="../imagenes/asset_repo/new_table.png"
+<img src="../imagenes/asset_repo/new_table.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="90%"/>
 </div>

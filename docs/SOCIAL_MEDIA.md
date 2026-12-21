@@ -1,7 +1,7 @@
 # Catálogo de prompt para publicaciones en redes sociales (Fb, Whatsapp, IG).
 
 <div align="center">
-  <img src="../imagenes/asset_repo/cover_estados.png" 
+  <img src="../imagenes/asset_repo/cover_estados.webp" 
        alt="Cover - Estados"
        width="75%"/>
 </div>

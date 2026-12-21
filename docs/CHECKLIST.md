@@ -1,5 +1,5 @@
 <div align="center">
-<img src="../imagenes/asset_repo/cover_check.png"
+<img src="../imagenes/asset_repo/cover_check.webp"
      alt="Boutique Zepeda — Taller de Etiquetado"
      width="85%"/>
 </div>
@@ -14,7 +14,7 @@
 ## 🗺️ ¿En qué etapa estoy?
 
 <div align="center">
-  <img src="../imagenes/asset_repo/cover_fases.png"
+  <img src="../imagenes/asset_repo/cover_fases.webp"
        alt="Las tres fases: extraer precios, etiquetar el catálogo y publicar al cliente"
        width="85%"/>
 </div>
@@ -40,7 +40,7 @@ sube_cambios
 ---
 
 <div align="center">
-  <img src="../imagenes/asset_repo/cover_fase1.png"
+  <img src="../imagenes/asset_repo/cover_fase1.webp"
        alt="Fase 1 — Extracción de listas de precios"
        width="85%"/>
 </div>
@@ -65,7 +65,7 @@ sube_cambios
   | Lista de precios | `lista_precios/<temporada>/` |
 
 <div align="center">
-<img src="../imagenes/asset_repo/download00.png"
+<img src="../imagenes/asset_repo/download00.webp"
      alt="Descarga de catálogos y listas de precios"
      width="85%"/>
 </div>
@@ -82,7 +82,7 @@ cp cat_originales/<temporada>/<catalogo_temp>.pdf ~/books-label/fase_2/libros/
 ```
 
 <div align="center">
-<img src="../imagenes/asset_repo/download.png"
+<img src="../imagenes/asset_repo/download.webp"
      alt="Copia de archivos de boutique_zepeda a books-label"
      width="85%"/>
 </div>
@@ -96,7 +96,7 @@ VSC > File > Open Folder > books-label > Open > fase_1
 ```
 
 <div align="center">
-<img src="../imagenes/asset_repo/structure.png"
+<img src="../imagenes/asset_repo/structure.webp"
      alt="Estructura de carpetas de books-label"
      width="75%"/>
 </div>
@@ -112,7 +112,7 @@ source venv_catalogo/bin/activate
 <br>
 
 <div align="center">
-<img src="../imagenes/asset_repo/init_vsc.png"
+<img src="../imagenes/asset_repo/init_vsc.webp"
      alt="VSC con la lista cargada y el entorno virtual activado"
      width="75%"/>
 </div>
@@ -124,7 +124,7 @@ source venv_catalogo/bin/activate
 <br>
 
 <div align="center">
-<img src="../imagenes/asset_repo/fase_1.png"
+<img src="../imagenes/asset_repo/fase_1.webp"
      alt="Archivos de configuración de la fase 1"
      width="85%"/>
 </div>
@@ -147,7 +147,7 @@ source venv_catalogo/bin/activate
 <br>
 
 <div align="center">
-<img src="../imagenes/asset_repo/fichero_json.png"
+<img src="../imagenes/asset_repo/fichero_json.webp"
      alt="Parámetros del archivo JSON"
      width="85%"/>
 </div>
@@ -183,7 +183,7 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 - [ ] Maximizar la terminal y revisar las métricas. Este es el punto crítico: aquí se sabe si los precios están completos.
 
 <div align="center">
-<img src="../imagenes/asset_repo/desviacion.png"
+<img src="../imagenes/asset_repo/desviacion.webp"
      alt="Métricas de la extracción en la terminal"
      width="100%"/>
 </div>
@@ -216,7 +216,7 @@ python3 fase_1/extraer_pakar.py --config fase_1/config/config_pakar.json
 Las tablas `tabla_price.xlsx` y `tabla_pakar.xlsx` son nuestra fuente principal de consulta. Se llenan solas: cada ejecución agrega sus registros al final, así que no es necesario abrirlas ni validarlas cada vez.
 
 <div align="center">
-<img src="../imagenes/asset_repo/excel.png"
+<img src="../imagenes/asset_repo/excel.webp"
      alt="Tabla de precios del proveedor"
      width="85%"/>
 </div>
@@ -235,7 +235,7 @@ Sirve para quitar duplicados o corregir un error.
 1. Colócate en la celda donde inician los registros que vas a eliminar. En este ejemplo son los de `Perfumes00`, que empiezan en `A179`:
 
      <div align="center">
-     <img src="../imagenes/asset_repo/A171.png"
+     <img src="../imagenes/asset_repo/A171.webp"
           alt="Celda donde inician los registros"
           width="70%"/>
      </div>
@@ -243,7 +243,7 @@ Sirve para quitar duplicados o corregir un error.
 2. Presiona `Shift + Barra espaciadora` para seleccionar la fila completa:
 
      <div align="center">
-     <img src="../imagenes/asset_repo/fila.png"
+     <img src="../imagenes/asset_repo/fila.webp"
           alt="Fila completa seleccionada"
           width="70%"/>
      </div>
@@ -251,7 +251,7 @@ Sirve para quitar duplicados o corregir un error.
 3. Sin soltar `Shift`, selecciona el resto de las filas. Deben verse seleccionadas completas:
 
      <div align="center">
-     <img src="../imagenes/asset_repo/seleccion.png"
+     <img src="../imagenes/asset_repo/seleccion.webp"
           alt="Todas las filas seleccionadas"
           width="70%"/>
      </div>
@@ -263,7 +263,7 @@ Sirve para quitar duplicados o corregir un error.
 Algunas listas de Price Shoes o Pakar no siguen el formato habitual: cambian los rótulos, la alineación o las columnas. En esos casos el programa muestra `ERROR`:
 
 <div align="center">
-<img src="../imagenes/asset_repo/ERROR.png"
+<img src="../imagenes/asset_repo/ERROR.webp"
      alt="Mensaje de error en la extracción"
      width="85%"/>
 </div>
@@ -273,7 +273,7 @@ Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_S
 ---
 
 <div align="center">
-<img src="../imagenes/asset_repo/fase_2_cover.png"
+<img src="../imagenes/asset_repo/fase_2_cover.webp"
      alt="Fase 2 — Etiquetar el catálogo"
      width="95%"/>
 </div>
@@ -294,7 +294,7 @@ Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_S
 <br>
 
 <div align="center">
-<img src="../imagenes/asset_repo/fase_2.png"
+<img src="../imagenes/asset_repo/fase_2.webp"
      alt="Catálogo y lista de precios en la fase 2"
      width="100%"/>
 </div>
@@ -328,7 +328,7 @@ source venv_catalogo/bin/activate
 <br>
 
 <div align="center">
-<img src="../imagenes/asset_repo/proveedores00.png"
+<img src="../imagenes/asset_repo/proveedores00.webp"
      alt="Selección del proveedor en el configurador"
      width="100%"/>
 </div>
@@ -340,7 +340,7 @@ source venv_catalogo/bin/activate
 <br>
 
 <div align="center">
-<img src="../imagenes/asset_repo/configurador.png"
+<img src="../imagenes/asset_repo/configurador.webp"
      alt="Archivos de entrada y salida en el configurador"
      width="85%"/>
 </div>
@@ -350,7 +350,7 @@ source venv_catalogo/bin/activate
 - [ ] Elegir la publicidad del proveedor con el panel de botones.
 
 <div align="center">
-<img src="../imagenes/asset_repo/publicidad.png"
+<img src="../imagenes/asset_repo/publicidad.webp"
      alt="Panel de publicidad del configurador"
      width="85%"/>
 </div>
@@ -469,7 +469,7 @@ python3 fase_2/catalogo_base.py --config fase_2/config/<config_catalogo_temp>.js
 ---
 
 <div align="center">
-  <img src="../imagenes/asset_repo/cover_fase3.png"
+  <img src="../imagenes/asset_repo/cover_fase3.webp"
        alt="Fase 3 — Publicar al cliente"
        width="85%"/>
 </div>
@@ -495,6 +495,16 @@ mv ~/books-label/fase_2/salidas/<catalogo_temp>.pdf ~/boutique_zepeda/pto_montaj
 > [!NOTE]
 > La carpeta importa: de ahí el programa toma el proveedor y la temporada.
 > Por ejemplo: `Price_Shoes/cat_precios/oi26/`.
+
+<br>
+
+<div align="center">
+<img src="../imagenes/asset_repo/cat-final.webp"
+     alt="Boutique Zepeda — Taller de Etiquetado"
+     width="85%"/>
+</div>
+
+<br>
 
 ### Publicar el catálogo
 

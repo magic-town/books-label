@@ -3,7 +3,7 @@
 **Etiquetado automático de catálogos de proveedores — Boutique Zepeda**
 
 <div align="center">
-  <img src="./imagenes/asset_repo/cover_fases.png"
+  <img src="./imagenes/asset_repo/cover_fases.webp"
        alt="Boutique Zepeda — Taller de Etiquetado"
        width="85%"/>
 </div>

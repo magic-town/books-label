@@ -63,6 +63,8 @@ Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcio
 
 **Paneles HTML** (`fase_2/config/configurador.html`, `fase_1/config/archivo/panel_extraer_campos.html`): Sonia los usa para generar el JSON y lo pega en el config. Si se agrega o renombra una clave del JSON, actualizar también el configurador y `docs/CHECKLIST.md`.
 
+**Imágenes de documentación**: van en `imagenes/asset_repo/` como `.webp`. Si aparece un `.png` nuevo ahí, convertirlo con `cwebp -q 85` (o `-lossless` si sale más pesado), borrar el `.png` y actualizar la extensión en todos los `.md`/`.html` que lo citen. Las imágenes que ningún archivo cite se borran. Excepción: los logos de `imagenes/logos/`, que Fase 2 estampa como PNG con transparencia.
+
 **Datos**: PDFs y `diagnosticos/` están en `.gitignore`; `fase_1/salida/tabla_*.xlsx` sí se versiona a propósito (se comparte entre máquinas vía `sync.sh`); los subdirectorios `archivo/` son el respaldo manual de configs y listas ya usadas (ver `MANTENIMIENTO_CLEANING` abajo y `docs/MANTENIMIENTO.md`).
 
 ---
