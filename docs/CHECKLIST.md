@@ -31,7 +31,7 @@
 
 ## Antes de iniciar
 
-🔄 Sincroniza los cambios entre las dos máquinas:
+🔄 Sincroniza los cambios entre las dos máquinas, desde cualquier terminal:
 
 ```bash
 sube_cambios
@@ -107,7 +107,7 @@ VSC > File > Open Folder > books-label > Open > fase_1
 source venv_catalogo/bin/activate
 ```
 
-- [ ] Comprobar que `<lista_catalogo_temp>.pdf` aparece en `fase_1/lista_cruda/` y que el `venv` está activado.
+- [ ] Comprobar que `fase_1/lista_cruda/<lista_catalogo_temp>.pdf` existe y `venv` está activado.
 
 <br>
 
