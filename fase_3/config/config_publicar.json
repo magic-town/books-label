@@ -24,7 +24,8 @@
         "26-27": { "etiqueta": "2026-2027", "texto": "2026-2027" },
         "pv27":  { "etiqueta": "pv-2027",   "texto": "Primavera-Verano 2027" },
         "premium":    { "etiqueta": "oi-2026", "texto": "Premium" },
-        "importados": { "etiqueta": "oi-2026", "texto": "Importados" }
+        "importados": { "etiqueta": "oi-2026", "texto": "Importados" },
+        "sportbrands": { "etiqueta": "oi-2026", "texto": "Sportbrands" }
     },
 
     "ancho_portada": 600
