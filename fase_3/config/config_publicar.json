@@ -18,11 +18,13 @@
         "Cklass":      "Cklass"
     },
 
-    "_temporadas": "carpeta en cat_precios/ : etiqueta del release y texto de la tarjeta",
+    "_temporadas": "carpeta en cat_precios/ : etiqueta del release y subcategoría en el sitio",
     "temporadas": {
-        "oi26":  { "etiqueta": "oi-2026",   "texto": "Otoño-Invierno 2026" },
+        "oi26":  { "etiqueta": "oi-2026",   "texto": "Otoño-Invierno 26-27" },
         "26-27": { "etiqueta": "2026-2027", "texto": "2026-2027" },
-        "pv27":  { "etiqueta": "pv-2027",   "texto": "Primavera-Verano 2027" }
+        "pv27":  { "etiqueta": "pv-2027",   "texto": "Primavera-Verano 2027" },
+        "premium":    { "etiqueta": "oi-2026", "texto": "Premium" },
+        "importados": { "etiqueta": "oi-2026", "texto": "Importados" }
     },
 
     "ancho_portada": 600

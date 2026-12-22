@@ -112,10 +112,11 @@ def reunir_datos(args, pdf, cfg, catalogos):
             temp = elegir("Temporada", {k: v["texto"] for k, v in cfg["temporadas"].items()}, temp)
         if not cat:
             existentes = [c["categoria"] for c in catalogos
-                          if c["proveedor"] == cfg["proveedores"][prov]]
+                          if c["proveedor"] == cfg["proveedores"][prov]
+                          and c["temporada"] == cfg["temporadas"][temp]["texto"]]
             print("\nCategoría (nombre visible en la tarjeta).")
             if existentes:
-                print("  Ya están en el sitio: " + ", ".join(existentes))
+                print("  Ya están en esa temporada: " + ", ".join(existentes))
                 print("  Escribe una igual para reemplazarla, o una nueva para agregarla.")
             cat = preguntar("  Categoría", proponer_categoria(pdf.stem))
     if not (prov and temp and cat):
@@ -259,9 +260,17 @@ def main():
     descargas = f"https://github.com/{cfg['repositorio']}/releases/download/"
     ruta_pdf = f"{temporada['etiqueta']}/{nombre}"
 
+    # La misma categoría puede existir en varias temporadas: cada una es otra tarjeta
     actual = next((c for c in datos["catalogos"]
-                   if c["proveedor"] == proveedor and slug(c["categoria"]) == slug(cat)), None)
+                   if c["proveedor"] == proveedor and slug(c["categoria"]) == slug(cat)
+                   and c["temporada"] == temporada["texto"]), None)
+    otras = [c for c in datos["catalogos"] if c is not actual]
+    if any(c["pdf"] == ruta_pdf for c in otras):  # dos subcategorías comparten release
+        nombre = f"{slug(proveedor)}-{slug(cat)}-{slug(temporada['texto'])}.pdf"
+        ruta_pdf = f"{temporada['etiqueta']}/{nombre}"
     portada = actual["portada"] if actual else f"/CATALOGOS/PORTADAS/{prov}/{slug(cat)}.webp"
+    if any(c["portada"] == portada for c in otras):
+        portada = f"/CATALOGOS/PORTADAS/{prov}/{slug(cat)}-{slug(temporada['texto'])}.webp"
     archivo_portada = sitio / portada.lstrip("/")
     generar = args.portada or not archivo_portada.is_file()
 

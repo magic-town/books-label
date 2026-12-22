@@ -492,7 +492,8 @@ mv ~/books-label/fase_2/salidas/<catalogo_temp>.pdf ~/boutique_zepeda/pto_montaj
 
 > [!NOTE]
 > La carpeta importa: de ahí el programa toma el proveedor y la temporada.
-> Por ejemplo: `Price_Shoes/cat_precios/oi26/`.
+> Por ejemplo: `Price_Shoes/cat_precios/oi26/`, `Price_Shoes/cat_precios/importados/` o `Pakar/cat_precios/premium/oi26/`.
+> En el sitio, la temporada es la subcategoría donde aparece el catálogo.
 
 <br>
 
@@ -527,7 +528,8 @@ python3 fase_3/publicar.py ~/boutique_zepeda/pto_montaje/proveedores/<Proveedor>
 | **Temporada** | El número de la lista. Si la portada del catálogo dice otra, manda la portada |
 | **Categoría** | El nombre que verá el cliente, por ejemplo `Botas` |
 
-> Para reemplazar un catálogo que ya está en el sitio, escribe la categoría tal como aparece en pantalla.
+> Para reemplazar un catálogo que ya está en el sitio, elige su misma temporada y escribe la categoría tal como aparece en pantalla.
+> La misma categoría en otra temporada es otra tarjeta: la anterior no se quita sola.
 > Si escribes un nombre nuevo, se crea otra tarjeta.
 
 - [ ] Revisar el resumen y responder `s` para publicar.
@@ -547,7 +549,7 @@ git push
 ```
 
 - [ ] Esperar un par de minutos y abrir 👉 https://boutique-zepeda.vercel.app/catalogos
-- [ ] Comprobar que la tarjeta muestre la portada, la categoría y la temporada correctas.
+- [ ] Comprobar que la tarjeta esté en su temporada y muestre la portada y la categoría correctas.
 - [ ] Presionar **Descargar PDF** y abrir el archivo, de preferencia desde el celular.
 
 ### Otras tareas
@@ -557,7 +559,7 @@ git push
 | Ver qué haría el programa, sin publicar | Agregar `--simular` al final del comando |
 | Corregir un catálogo ya publicado | Publicarlo otra vez con la misma categoría y temporada. El PDF se reemplaza y el enlace no cambia |
 | Cambiar la portada por la primera página del PDF | Agregar `--portada` al final del comando |
-| Agregar una temporada nueva | Copiar una línea de `temporadas` en `fase_3/config/config_publicar.json` y editarla |
+| Agregar una temporada nueva | Copiar una línea de `temporadas` en `fase_3/config/config_publicar.json` y editarla. Avisar a Gabriel para darle su lugar en el sitio |
 
 ### 🚨 Si algo falla al publicar
 
