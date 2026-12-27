@@ -188,3 +188,6 @@ fase_2/salidas/*.pdf
 # Skill de terceros instalado localmente y sus reportes
 .claude/skills/unslop-anything/
 .unslop-anything/
+
+# Plugins de Claude Code activos solo en esta máquina
+.claude/settings.json
