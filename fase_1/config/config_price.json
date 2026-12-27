@@ -4,13 +4,13 @@
 
     "proveedor":       "PS",
 
-    "catalogo":        "Importados Winter",
+    "catalogo":        "Ofertas Licencias",
     "temporada":       "OI26",
 
-    "marcar_importados": true,
+    "marcar_importados": false,
 
-    "pdf_input":       "lista_cruda/lista_imp_winter26.pdf",
-    "excel_output":    "precios/lista_imp_winter26.xlsx",
+    "pdf_input":       "lista_cruda/lista_ofertas_licencias_oi26.pdf",
+    "excel_output":    "precios/lista_ofertas_licencias_oi26.xlsx",
 
     "encoding_offset": 29,
     "tolerancia_x":    15,
