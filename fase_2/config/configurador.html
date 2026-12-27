@@ -11,7 +11,7 @@
 /* Identidad de Boutique Zepeda: ver DESIGN.md de boutique-zepeda-site */
 :root{
   --teal-900:#0E3A42;--teal-700:#1D5963;--teal-bg:#EDF3F3;--gold:#C9A24B;--gold-soft:#E4CF94;
-  --fondo:#FAF6EF;--panel:#FFFFFF;--alzado:#F5F1E9;--verde:#17803D;
+  --fondo:#EBCFC8;--panel:#FFFFFF;--alzado:#F5F1E9;--verde:#17803D;
   --price:#1F3FBF;--price-bg:#EDF0FC;--pakar:#F7C600;--pakar-bg:#FFF8D9;--cklass:#C8202F;--cklass-bg:#FDEEEF;--rosa:#CF2F7D;--rosa-bg:#FDEEF5;
   --ink:#1E2424;--ink-2:#4A5454;--ink-3:#5C6666;
   --linea:rgba(30,36,36,.1);--borde:#BFC5C4;--error:#A3271F;
@@ -47,7 +47,8 @@ header :focus-visible{outline-color:var(--gold-soft)}
 .pasos{display:flex;flex-wrap:wrap;gap:8px 32px;list-style:none;counter-reset:p;font-weight:500}
 .pasos li{display:flex;align-items:center;gap:8px;counter-increment:p}
 .pasos li::before{content:counter(p);flex:none;width:24px;height:24px;border-radius:50%;background:var(--teal-700);color:#fff;font-size:13px;line-height:24px;text-align:center}
-.panel,.left{background:var(--panel);border:1px solid var(--linea);border-radius:16px}
+.intro .hint{color:var(--ink-2)}
+.panel,.left{background:var(--panel);border:1px solid var(--linea);box-shadow:0 1px 3px rgba(30,36,36,.1);border-radius:16px}
 .sec{display:grid;grid-template-columns:176px minmax(0,1fr);gap:16px 28px;padding:32px 24px;border-top:1px solid var(--linea)}
 .left>.sec:first-child{border-top:0}
 .sec-head h2{display:flex;gap:8px;font-size:17px;line-height:24px;color:var(--teal-700)}
@@ -133,7 +134,7 @@ input[type=range]{width:100%;height:24px;cursor:pointer}
 .adv-warning{padding:0 24px 20px;color:var(--ink-2);font-size:13px}
 
 /* Vista previa */
-.right{position:sticky;top:94px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;scrollbar-gutter:stable;padding-right:8px;display:flex;flex-direction:column;gap:16px;border-radius:16px}
+.right{position:sticky;top:94px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(30,36,36,.4) transparent;scrollbar-gutter:stable;padding-right:8px;display:flex;flex-direction:column;gap:16px;border-radius:16px}
 .right>*{flex:none}
 .hojas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:8px;border-bottom:1px solid var(--linea)}
 .hoja{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;cursor:pointer;text-align:center;font-size:14px;font-weight:500;transition:background-color .15s var(--ease)}
@@ -467,7 +468,7 @@ dd{font-weight:500}dd.mm{font-weight:400;font-size:12px;line-height:16px;color:v
   <!-- ══ VISTA PREVIA Y JSON ══ -->
   <div class="right">
     <div class="panel">
-      <div class="hojas" role="radiogroup" aria-label="Tamaño de hoja de la vista previa"><label class="hoja"><input type="radio" name="hoja" id="hoja_carta" value="carta" checked onchange="upd()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4.5" y="1.5" width="19" height="25" rx="1.5"/></svg><span>Carta<small>21.6 × 27.9</small></span></label><label class="hoja"><input type="radio" name="hoja" id="hoja_pakar" value="pakar" onchange="upd()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.75" y="2.0" width="16.5" height="24" rx="1.5"/></svg><span>Pakar<small>18.4 × 27</small></span></label><label class="hoja"><input type="radio" name="hoja" id="hoja_vertical" value="vertical" onchange="upd()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="7.5" y="5.0" width="13" height="18" rx="1.5"/></svg><span>Media carta<small>13.5 × 19</small></span></label><label class="hoja"><input type="radio" name="hoja" id="hoja_horizontal" value="horizontal" onchange="upd()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.0" y="7.5" width="18" height="13" rx="1.5"/></svg><span>Horizontal<small>19 × 13.5</small></span></label></div>
+      <div class="hojas" role="radiogroup" aria-label="Tamaño de hoja de la vista previa"><label class="hoja"><input type="radio" name="hoja" id="hoja_carta" value="carta" checked onchange="cambiarHoja()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="4.5" y="1.5" width="19" height="25" rx="1.5"/></svg><span>Carta<small>21.6 × 27.9</small></span></label><label class="hoja"><input type="radio" name="hoja" id="hoja_pakar" value="pakar" onchange="cambiarHoja()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.75" y="2.0" width="16.5" height="24" rx="1.5"/></svg><span>Pakar<small>18.4 × 27</small></span></label><label class="hoja"><input type="radio" name="hoja" id="hoja_vertical" value="vertical" onchange="cambiarHoja()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="7.5" y="5.0" width="13" height="18" rx="1.5"/></svg><span>Media carta<small>13.5 × 19</small></span></label><label class="hoja"><input type="radio" name="hoja" id="hoja_horizontal" value="horizontal" onchange="cambiarHoja()"/><svg viewBox="0 0 28 28" aria-hidden="true"><rect x="5.0" y="7.5" width="18" height="13" rx="1.5"/></svg><span>Horizontal<small>19 × 13.5</small></span></label></div>
       <div class="sim"><svg class="reg tl" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M8 0v16M0 8h16"/></svg><svg class="reg tr" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M8 0v16M0 8h16"/></svg><svg class="reg bl" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M8 0v16M0 8h16"/></svg><svg class="reg br" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4"/><path d="M8 0v16M0 8h16"/></svg>
         <div class="sim-page" id="simPage">
           <svg class="sim-art" id="simArte" aria-hidden="true"></svg>
@@ -795,6 +796,21 @@ function aplicarHoja() {
   return h;
 }
 
+// Al cambiar de hoja el logo la acompaña: conserva su distancia a la esquina superior
+// derecha si ya no cabe donde estaba, y cada hoja recuerda dónde lo dejaste.
+let posLogo = {};
+function cambiarHoja() {
+  const de = HOJAS[$('simArte').dataset.hoja];
+  posLogo[de.clave] = [fv('logo_x_pt'), fv('logo_y_pt')];
+  const a = aplicarHoja();
+  let [x, y] = posLogo[a.clave] || posLogo[de.clave];
+  if (!posLogo[a.clave] && (x + fv('logo_ancho_pt') > a.w || y + fv('logo_alto_pt') > a.h)) {
+    x += a.w - de.w; y += a.h - de.h;
+  }
+  $('logo_x_pt').value = Math.max(0, Math.round(x)); $('logo_y_pt').value = Math.max(0, Math.round(y));
+  acomodarLogo();
+}
+
 // Mete el logo completo en la hoja elegida, lo más cerca posible de donde estaba
 function acomodarLogo() {
   const dentro = (id, lado, max) => { $(id).value = Math.max(0, Math.min(Math.floor(max - fv(lado)), fv(id))); };
@@ -909,8 +925,8 @@ makeDrag($('simLogo'), (dx,dy) => {
   const pw=$('simPage').offsetWidth||320, ph=$('simPage').offsetHeight||414;
   let newX=fv('logo_x_pt')+dx*(PAGE_W/pw);
   let newY=fv('logo_y_pt')-dy*(PAGE_H/ph);
-  $('logo_x_pt').value=Math.max(0,Math.min(560,Math.round(newX)));
-  $('logo_y_pt').value=Math.max(0,Math.min(780,Math.round(newY)));
+  $('logo_x_pt').value=Math.max(0,Math.min(560,Math.floor(PAGE_W-fv('logo_ancho_pt')),Math.round(newX)));
+  $('logo_y_pt').value=Math.max(0,Math.min(780,Math.floor(PAGE_H-fv('logo_alto_pt')),Math.round(newY)));
   upd();
 });
 
@@ -1048,6 +1064,7 @@ function resetear() {
   $('etiqueta_font').value=DEFAULTS.etiqueta_font;
   $('id_proveedor').value=DEFAULTS.id_proveedor;
   $('dpi').value=DEFAULTS.dpi;
+  $('hoja_carta').checked=true; posLogo={};  // la posición inicial del logo es para carta
   $('psm').value=DEFAULTS.psm;
   $('logo_filename').value=DEFAULTS.logo_filename;
   ['dpi','psm','contraste','nitidez','id_longitud_min','id_longitud_max',
