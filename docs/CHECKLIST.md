@@ -346,8 +346,8 @@ source venv_catalogo/bin/activate
      width="85%"/>
 </div>
 
-- [ ] Ajustar, si hace falta, el tamaño y la transparencia del logo o el tamaño de la etiqueta.
-- [ ] Presionar `COPY JSON` y pegar el resultado en `<config_catalogo_temp>.json`, en VSC.
+- [ ] Ajustar, si hace falta, el tamaño y la opacidad del logo o el tamaño del precio.
+- [ ] Presionar `Copiar JSON`, en la barra superior, y pegar el resultado en `<config_catalogo_temp>.json`, en VSC.
 
 ---
 
