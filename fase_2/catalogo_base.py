@@ -844,8 +844,28 @@ class EtiquetadorCatalogo:
         Genera una capa PDF con el logo para fusionar en la portada.
         La transparencia se aplica sobre el canal alpha de la imagen PIL
         antes de pasarla a ReportLab.
+
+        El logo se reduce aquí, con un filtro de calidad, a una resolución que
+        Ghostscript ya no vuelve a reducir en _normalizar_pdf. Si llega más
+        grande, Ghostscript lo baja a 150 dpi y queda dentado y sin solidez.
         """
         logo_img_pil = Image.open(self.logo_path).convert("RGBA")
+
+        # Ghostscript solo reduce imágenes que superan 1.5 veces su resolución
+        # objetivo; 1.46 queda justo por debajo (220 dpi con "ebook").
+        if self.normalizar_calidad == "custom":
+            dpi_gs = int(self.normalizar_resolucion_dpi)
+        else:
+            dpi_gs = {"screen": 72, "printer": 300, "prepress": 300}.get(self.normalizar_calidad, 150)
+        dpi_logo = dpi_gs * 1.46
+        ancho_px = min(logo_img_pil.width,  max(1, int(self.logo_ancho / 72 * dpi_logo)))
+        alto_px  = min(logo_img_pil.height, max(1, int(self.logo_alto  / 72 * dpi_logo)))
+        # RGBa (alfa premultiplicado) evita halos en el borde al reducir
+        logo_img_pil = (
+            logo_img_pil.convert("RGBa")
+            .resize((ancho_px, alto_px), Image.LANCZOS)
+            .convert("RGBA")
+        )
 
         if self.logo_transparencia < 1.0:
             r, g, b, a = logo_img_pil.split()
