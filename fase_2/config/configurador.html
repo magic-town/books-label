@@ -237,6 +237,7 @@ header::after{
 .fs-option-card:hover{background:var(--terra-bg);border-color:var(--terra);}
 .fs-option-card.fs-sel{background:var(--terra-bg);border-color:var(--terra);color:var(--terra);}
 .fs-radio-dot{
+  -webkit-appearance:none;appearance:none;cursor:pointer;
   width:14px;height:14px;border-radius:50%;flex-shrink:0;
   border:2px solid var(--terra-l);background:var(--white);
   transition:all .18s;
@@ -652,6 +653,7 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1);}
   </svg>
   <div class="h-right">
     <span class="h-badge">Área del analista</span>
+    <button class="btn-reset" id="btnDeshacer" onclick="deshacer()" style="display:none">↶ Deshacer</button>
     <button class="btn-reset" onclick="resetear()">↺ Restablecer</button>
   </div>
 </header>
@@ -1036,33 +1038,33 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.1);}
         <div style="display:flex;flex-direction:column;gap:0.45rem;">
           <div class="field-label">📐 Tamaño de fuente</div>
           <!-- Opción: ID grandes -->
-          <label class="fs-option-card" id="fsc-grande" onclick="selFontSize('grande')">
-            <span class="fs-radio-dot" id="fsd-grande"></span>
+          <div class="fs-option-card" id="fsc-grande" onclick="selFontSize('grande')">
+            <input type="radio" class="fs-radio-dot" id="fsd-grande" name="fs_modo" aria-label="ID grandes"/>
             <div style="flex:1;">
               <div class="fs-option-name">ID grandes</div>
               <div class="fs-option-hint">Catálogos con IDs visibles y espaciados</div>
             </div>
             <span class="spinbox" id="spn_fs_grande" onclick="event.stopPropagation()">
-              <button class="spinbox-btn" onclick="sbFontStep('grande',-1)">−</button>
-              <input class="spinbox-input" id="si_fs_grande" type="number" step="1" min="7" max="28" value="12" onchange="sbFontSet('grande',this.value)"/>
-              <button class="spinbox-btn" onclick="sbFontStep('grande',1)">+</button>
+              <button class="spinbox-btn" onclick="sbFontStep('grande',-0.5)">−</button>
+              <input class="spinbox-input" id="si_fs_grande" type="number" step="0.5" min="4" max="28" value="12" onchange="sbFontSet('grande',this.value)"/>
+              <button class="spinbox-btn" onclick="sbFontStep('grande',0.5)">+</button>
             </span>
             <span style="font-size:10px;font-weight:700;color:inherit;opacity:0.6;">pt</span>
-          </label>
+          </div>
           <!-- Opción: ID pequeños -->
-          <label class="fs-option-card" id="fsc-pequeno" onclick="selFontSize('pequeno')">
-            <span class="fs-radio-dot" id="fsd-pequeno"></span>
+          <div class="fs-option-card" id="fsc-pequeno" onclick="selFontSize('pequeno')">
+            <input type="radio" class="fs-radio-dot" id="fsd-pequeno" name="fs_modo" aria-label="ID pequeños"/>
             <div style="flex:1;">
               <div class="fs-option-name">ID pequeños</div>
               <div class="fs-option-hint">Catálogos con IDs compactos o apilados</div>
             </div>
             <span class="spinbox" id="spn_fs_pequeno" onclick="event.stopPropagation()">
-              <button class="spinbox-btn" onclick="sbFontStep('pequeno',-1)">−</button>
-              <input class="spinbox-input" id="si_fs_pequeno" type="number" step="1" min="7" max="28" value="8" onchange="sbFontSet('pequeno',this.value)"/>
-              <button class="spinbox-btn" onclick="sbFontStep('pequeno',1)">+</button>
+              <button class="spinbox-btn" onclick="sbFontStep('pequeno',-0.5)">−</button>
+              <input class="spinbox-input" id="si_fs_pequeno" type="number" step="0.5" min="4" max="28" value="8" onchange="sbFontSet('pequeno',this.value)"/>
+              <button class="spinbox-btn" onclick="sbFontStep('pequeno',0.5)">+</button>
             </span>
             <span style="font-size:10px;font-weight:700;color:inherit;opacity:0.6;">pt</span>
-          </label>
+          </div>
           <!-- hidden que alimenta el resto del sistema -->
           <input type="hidden" id="etiqueta_font_size" value="12"/>
         </div>
@@ -1379,7 +1381,7 @@ const DEFAULTS = {
   prueba_activa:true, paginas_prueba:21, paginas_prueba_ini:0,
   portadas_activas:true, combo_portadas:'price', p1_activa:true, p1_pos:2, p2_activa:false, p2_pos:10, p3_activa:false, p3_pos:20, p4_activa:false, p4_pos:1, p5_activa:false, p5_pos:-1,
   logo_activo:true, logo_filename:'logo_bz.png',
-  logo_x_pt:415, logo_y_pt:705, logo_ancho_pt:82, logo_alto_pt:82, logo_transparencia:0.85
+  logo_x_pt:415, logo_y_pt:705, logo_ancho_pt:80, logo_alto_pt:80, logo_transparencia:0.85
 };
 
 // ── Proveedor ────────────────────────────────────────────────────────────────
@@ -1448,13 +1450,16 @@ function selectCombo(key) {
 }
 
 function sbStepP(hiddenId, delta) {
-  const h = $(hiddenId); h.value = (parseInt(h.value)||1) + delta;
+  // La posición 0 no existe: de 1 pasa a -1 (última) y viceversa
+  const h = $(hiddenId), actual = parseInt(h.value)||1;
+  h.value = (actual + delta) || (delta < 0 ? -1 : 1);
   const n = hiddenId.replace('_pos','').replace('p','');
   const si = $('si_p'+n); if (si) si.value = h.value;
   upd();
 }
 function sbSetP(hiddenId, val) {
   const h = $(hiddenId); h.value = parseInt(val)||1;
+  const si = $('si_' + hiddenId.replace('_pos','')); if (si) si.value = h.value;
   upd();
 }
 function updPortadas() {
@@ -1512,26 +1517,29 @@ function selFontSize(modo) {
     if (!card) return;
     const sel = (m === modo);
     card.classList.toggle('fs-sel', sel);
+    if (dot) dot.checked = sel;
     // el spinbox de la opción NO activa queda semi-opaco
     if (spn) { spn.style.opacity = sel ? '1' : '0.4'; spn.style.pointerEvents = sel ? 'auto' : 'none'; }
   });
   // actualizar el hidden que alimenta el JSON y el simulador
   const siId = 'si_fs_' + modo;
-  const val = parseInt($( siId )?.value) || (modo==='grande' ? 12 : 8);
+  const val = parseFloat($( siId )?.value) || (modo==='grande' ? 12 : 8);
   $('etiqueta_font_size').value = val;
   upd();
 }
+// Tamaño de etiqueta: de 4 a 28 pt, con un decimal
+function fsLimitar(val) { return Math.min(28, Math.max(4, Math.round(val*10)/10)); }
 function sbFontStep(modo, delta) {
   const si = $('si_fs_'+modo);
   if (!si) return;
-  const cur = parseInt(si.value) || (modo==='grande' ? 12 : 8);
-  si.value = Math.min(28, Math.max(7, cur + delta));
+  const cur = parseFloat(si.value) || (modo==='grande' ? 12 : 8);
+  si.value = fsLimitar(cur + delta);
   if (activeFsModo === modo) { $('etiqueta_font_size').value = si.value; upd(); }
 }
 function sbFontSet(modo, val) {
   const si = $('si_fs_'+modo);
   if (!si) return;
-  si.value = Math.min(28, Math.max(7, parseInt(val)||7));
+  si.value = fsLimitar(parseFloat(val) || (modo==='grande' ? 12 : 8));
   if (activeFsModo === modo) { $('etiqueta_font_size').value = si.value; upd(); }
 }
 
@@ -1589,6 +1597,7 @@ function upd() {
   $('tog-logo').className   = 'tog' + (bv('logo_activo')   ? ' active-sage' : '');
   $('tog-doble').className  = 'tog' + (bv('ocr_doble_pasada') ? ' active-teal' : '');
 
+  mostrarDeshacer(null);
   updSim(); updJSON();
 }
 
@@ -1696,7 +1705,7 @@ function buildCfgStr() {
   const prueba_fin = parseInt(fv('paginas_prueba'));
   const prueba  = pruebaOn ? prueba_fin : false;
   const font    = sv('etiqueta_font');
-  const fs      = parseInt(fv('etiqueta_font_size'));
+  const fs      = +fv('etiqueta_font_size').toFixed(1);
   const cr      = +fv('cr').toFixed(3), cg = +fv('cg').toFixed(3), cb = +fv('cb').toFixed(3);
   const ox      = +fv('etiqueta_offset_x_pt').toFixed(2);
   const oy      = +fv('etiqueta_offset_y_pt').toFixed(2);
@@ -1776,7 +1785,7 @@ function buildCfgStr() {
 function updJSON() {
   const raw = buildCfgStr();
   const html = raw.split('\n').map(l =>
-    l.replace(/"([^"]+)":/g, '<span class="jk">"$1"</span>:')
+    l.replace(/</g, '&lt;').replace(/"([^"]+)":/g, '<span class="jk">"$1"</span>:')
      .replace(/:\s*(true|false)/g, ': <span class="jb">$1</span>')
      .replace(/:\s*"([^"]*)"/g, ': <span class="jv">"$1"</span>')
      .replace(/:\s*(-?[\d.]+)/g, ': <span class="jn">$1</span>')
@@ -1785,7 +1794,33 @@ function updJSON() {
   $('jsonPre').innerHTML = html;
 }
 
+// Estado previo a Restablecer; se descarta en cuanto se mueve otro control
+let estadoPrevio = null;
+function mostrarDeshacer(estado) {
+  estadoPrevio = estado;
+  $('btnDeshacer').style.display = estado ? '' : 'none';
+}
+function leerEstado() {
+  const campos = {};
+  document.querySelectorAll('input[id],select[id]').forEach(el => {
+    campos[el.id] = (el.type==='checkbox' || el.type==='radio') ? el.checked : el.value;
+  });
+  return { campos, combo:activeCombo, fsModo:activeFsModo };
+}
+function deshacer() {
+  if (!estadoPrevio) return;
+  const { campos, combo, fsModo } = estadoPrevio;
+  Object.entries(campos).forEach(([id, val]) => {
+    const el = $(id);
+    if (el.type==='checkbox' || el.type==='radio') el.checked = val; else el.value = val;
+  });
+  selectCombo(combo);
+  selFontSize(fsModo);
+  onProveedorChange();
+}
+
 function resetear() {
+  const antes = leerEstado(), previo = estadoPrevio;
   $('pdf_input_name').value=DEFAULTS.pdf_input_name; $('excel_input_name').value=DEFAULTS.excel_input_name; $('pdf_output_name').value=DEFAULTS.pdf_output_name;
   $('etiqueta_font').value=DEFAULTS.etiqueta_font;
   $('id_proveedor').value=DEFAULTS.id_proveedor;
@@ -1812,15 +1847,25 @@ function resetear() {
     });
     selectCombo(DEFAULTS.combo_portadas||'price');
   }
-  upd();
+  onProveedorChange();  // actualiza patrón y rango, y llama a upd()
+  // Un segundo clic sin cambios conserva el estado que se puede recuperar
+  const cambio = JSON.stringify(antes) !== JSON.stringify(leerEstado());
+  mostrarDeshacer(cambio ? antes : previo);
 }
 
-function copiar() {
-  const txt = buildCfgStr();
-  navigator.clipboard.writeText(txt).then(() => {
-    const btn=$('btnCopy'); btn.textContent='✓ Copiado'; btn.classList.add('ok');
-    setTimeout(() => { btn.textContent='Copiar JSON'; btn.classList.remove('ok'); }, 2000);
-  });
+let avisoCopia;
+async function copiar() {
+  const btn = $('btnCopy');
+  let ok = true;
+  try { await navigator.clipboard.writeText(buildCfgStr()); }
+  catch (e) {
+    ok = false;
+    getSelection().selectAllChildren($('jsonPre'));  // listo para copiar a mano
+  }
+  btn.textContent = ok ? '✓ Copiado' : '⚠️ No se copió: presiona Ctrl+C';
+  btn.classList.toggle('ok', ok);
+  clearTimeout(avisoCopia);
+  avisoCopia = setTimeout(() => { btn.textContent='Copiar JSON'; btn.classList.remove('ok'); }, ok ? 2000 : 8000);
 }
 
 window.addEventListener('load',()=>{
