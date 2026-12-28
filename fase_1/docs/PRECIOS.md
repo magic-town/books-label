@@ -76,6 +76,14 @@ contado_completo | contado_al_recibir | precio_en_pagos | fecha
 - `marca` (Price Shoes) y `modelo` se leen por celda, con las líneas de la tabla del PDF; el detalle está en `fase_1/comun.py`.
 - Si el archivo trae encabezados de un formato anterior, el script reacomoda las filas por nombre de columna antes de agregar las nuevas.
 
+## Panel de campos
+
+`fase_1/config/archivo/panel_extraer_campos.html` es un respaldo visual del JSON de Fase 1: muestra qué claves lleva cada proveedor, qué columna del PDF lee cada una y qué tabla de incrementos se elige.
+
+Está en `archivo/` porque no forma parte del día a día: `config_price.json` y `config_pakar.json` se llenan a mano, como indica `docs/CHECKLIST.md`. El panel sirve para consultar el formato o para generar un JSON completo si alguno se daña.
+
+Con los mismos datos, el panel debe dar el mismo JSON que esos dos archivos. Si se agrega o renombra una clave, hay que actualizarlo.
+
 ## Particularidades de Pakar
 
 - **`2 PAGOS` ya no se usa.** Hasta diciembre de 2026 era la base del cálculo, con el nombre `precio_base`. Es el precio que sugiere Pakar: más o menos 40 % arriba del precio socio, y hasta 70 % en algunos accesorios. Nuestra tercera columna se le parece, pero la decide la tabla.

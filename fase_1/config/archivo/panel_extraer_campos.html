@@ -278,6 +278,23 @@ header::after {
 
 .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 
+/* ── TABLA DE INCREMENTOS ── */
+.tabla-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.tabla-btn {
+  height: 42px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all .18s;
+}
+.tabla-btn:hover  { border-color: var(--navy-soft); color: var(--navy); background: var(--surface); }
+.tabla-btn.active { background: var(--navy); border-color: var(--navy); color: #FFFFFF; }
+
 /* ── CAMPOS A EXTRAER ── */
 .campos-grid {
   display: grid;
@@ -546,7 +563,7 @@ header::after {
 <header>
   <div class="h-left">
     <div class="h-logo-wrap">
-      <img src="../../imagenes/logos/logo_blue.png" alt="books-label"/>
+      <img src="../../../imagenes/logos/logo_blue.png" alt="books-label"/>
     </div>
     <div class="h-divider"></div>
     <div class="h-brand">
@@ -555,7 +572,7 @@ header::after {
     </div>
   </div>
   <div class="h-right">
-    <span class="badge-version">fase_1 · v1.2</span>
+    <span class="badge-version">fase_1 · v1.3</span>
     <button class="btn-limpiar" onclick="limpiar()">↺ Limpiar</button>
   </div>
 </header>
@@ -606,6 +623,21 @@ header::after {
             </div>
             <div class="field-hint">Temporada o vigencia de esta lista de precios</div>
           </div>
+          <div class="field" id="field-tabla">
+            <div class="field-label">Tabla de incrementos</div>
+            <div class="tabla-opciones">
+              <button class="tabla-btn" id="tabla-false" onclick="setMarcar(false)"></button>
+              <button class="tabla-btn" id="tabla-true"  onclick="setMarcar(true)"></button>
+            </div>
+            <div class="field-hint">Decide los precios del catálogo · clave <code id="tabla-clave" style="font-family:var(--mono);font-size:10px;color:var(--navy-mid);"></code></div>
+          </div>
+          <div class="field" id="field-version">
+            <div class="field-label">Versión</div>
+            <div class="input-prefixed">
+              <input type="text" id="version" placeholder="1ra enero" oninput="upd()"/>
+            </div>
+            <div class="field-hint">Versión de la lista, solo Price Shoes</div>
+          </div>
         </div>
 
       </div>
@@ -642,33 +674,7 @@ header::after {
     <div class="section-label">③ Campos a extraer</div>
     <div class="card">
       <div class="card-inner">
-        <div class="campos-grid">
-
-          <!-- PÁGINA -->
-          <div class="campo-card">
-            <div class="campo-tag">Campo 1 — Página</div>
-            <div class="campo-valor" id="campo-pag-val">Pag</div>
-            <div class="campo-alias">→ columna <code style="color:var(--green);font-family:var(--mono);font-size:11px;">pag</code></div>
-            <input class="campo-input" id="campo-pag-input" placeholder="nombre exacto en el PDF" oninput="upd()" style="display:none"/>
-          </div>
-
-          <!-- ID / CÓDIGO -->
-          <div class="campo-card">
-            <div class="campo-tag">Campo 2 — ID / Código</div>
-            <div class="campo-valor" id="campo-id-val">ID</div>
-            <div class="campo-alias">→ columna <code style="color:var(--green);font-family:var(--mono);font-size:11px;">id</code></div>
-            <input class="campo-input" id="campo-id-input" placeholder="nombre exacto en el PDF" oninput="upd()" style="display:none"/>
-          </div>
-
-          <!-- PRECIO BASE -->
-          <div class="campo-card">
-            <div class="campo-tag">Campo 3 — Precio base</div>
-            <div class="campo-valor" id="campo-precio-val">Sug_credito</div>
-            <div class="campo-alias">→ columna <code style="color:var(--green);font-family:var(--mono);font-size:11px;">precio_base</code></div>
-            <input class="campo-input" id="campo-precio-input" placeholder="nombre exacto en el PDF" oninput="upd()" style="display:none"/>
-          </div>
-
-        </div>
+        <div class="campos-grid" id="campos-grid"></div>
 
         <div id="otro-hint" style="display:none;margin-top:1rem;padding:0.75rem 1rem;background:var(--accent-bg);border:1px solid rgba(124,77,188,0.18);border-radius:8px;font-size:12px;color:var(--text2);">
           💡 Escribe el nombre exacto de cada columna tal como aparece en el encabezado del PDF.
@@ -716,6 +722,18 @@ header::after {
           </div>
         </div>
 
+        <!-- Tolerancia de renglón tol_row — solo Pakar -->
+        <div class="encoding-row" id="enc-row-tol-row" style="display:none;">
+          <div class="encoding-info">
+            <div class="encoding-name">Tolerancia de renglón <code style="font-family:var(--mono);font-size:10px;color:var(--navy-mid);">tol_row</code></div>
+            <div class="encoding-desc">Desfase vertical máximo en px entre palabras de un mismo renglón</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:0.75rem;flex-shrink:0;">
+            <input class="offset-input" id="tol_row" type="number" value="1" min="0" max="5" step="0.5" oninput="upd()"/>
+            <span class="offset-label">px</span>
+          </div>
+        </div>
+
         <!-- Tolerancia X dinámica -->
         <div class="encoding-row" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;">
@@ -746,7 +764,7 @@ header::after {
       <div class="tol-range-row" id="range-row-Pakar">
         <span class="tol-range-prov">Pakar</span>
         <span class="tol-range-val">1 – 10 px</span>
-        <span style="color:var(--muted);font-size:10px;">(defecto 3 · x_tolerance pdfplumber, PDF tabular limpio · tol_col=12 para asignación de columna)</span>
+        <span style="color:var(--muted);font-size:10px;">(defecto 3 · x_tolerance pdfplumber, PDF tabular limpio · tol_col=18 para asignación de columna)</span>
       </div>
       <div class="tol-range-row" id="range-row-Cklass">
         <span class="tol-range-prov">Cklass</span>
@@ -801,14 +819,14 @@ header::after {
     ⚠️ Completa el PDF de entrada y el Output Excel antes de copiar el JSON.
   </div>
 
-  <!-- ⑤ JSON OUTPUT -->
+  <!-- ⑥ JSON OUTPUT -->
   <div>
     <div class="section-label">⑥ Configuración generada</div>
     <div class="json-card">
       <div class="json-head">
         <div class="json-title">
           <div class="json-dot"></div>
-          config_extractor.json
+          <span id="jsonNombre"></span>
         </div>
         <button class="btn-copy" id="btnCopy" onclick="copiar()">Copiar JSON</button>
       </div>
@@ -823,13 +841,30 @@ header::after {
 const $ = id => document.getElementById(id);
 const sv = id => $(id).value.trim();
 
+// Campos del PDF. La clave del JSON es "col_" + nombre; el valor de cada
+// proveedor es el encabezado de esa columna en su lista.
+const CAMPOS = {
+  pag:     { tag: 'Página',       columna: 'pag' },
+  id:      { tag: 'ID / Código',  columna: 'id' },
+  marca:   { tag: 'Marca',        columna: 'marca' },
+  corrida: { tag: 'Corrida',      columna: 'corrida' },
+  talla:   { tag: 'Talla',        columna: 'talla' },
+  modelo:  { tag: 'Modelo',       columna: 'modelo' },
+  claves:  { tag: 'Precio socio', columna: null },   // solo para el cálculo, no se guarda
+  clave:   { tag: 'Precio socio', columna: null },
+  precio:  { tag: 'Precio base',  columna: 'precio_base' },
+};
+
+// PS y Pakar deben coincidir con config_price.json y config_pakar.json.
 const PROVEEDORES = {
   PS: {
     nombre:          'Price Shoes',
     comentario:      'Configuración Price Shoes — Extracción Fase 1 · Boutique Zepeda',
-    pag:             'Pag',
-    id:              'ID',
-    precio:          'Sug_credito',
+    config:          'config_price.json',
+    campos:          { pag: 'Pag', id: 'ID', marca: 'Marca', corrida: 'Corrida', claves: 'Claves', modelo: 'Modelo' },
+    marcar:          { clave: 'marcar_importados', no: 'Nacional', si: 'Importados' },
+    has_version:     true,
+    desviacion:      2,
     offset:          29,
     enc_desc:        'Price Shoes usa fuente propietaria — offset 29 aplicado automáticamente',
     enc_badge:       'offset 29',
@@ -843,9 +878,11 @@ const PROVEEDORES = {
   Pakar: {
     nombre:          'Pakar',
     comentario:      'Configuración Pakar — Extracción Fase 1 · Boutique Zepeda',
-    pag:             'PÁG.',
-    id:              'CÓDIGO',
-    precio:          '2 PAGOS',
+    config:          'config_pakar.json',
+    campos:          { pag: 'PÁG.', id: 'CÓDIGO', marca: 'MARCA', talla: 'TALLA', modelo: 'MODELO', clave: 'CLAVE' },
+    marcar:          { clave: 'marcar_premium', no: 'Estándar', si: 'Premium' },
+    has_tol_row:     true,
+    desviacion:      1.5,
     offset:          0,
     enc_desc:        'PDF limpio — extracción directa sin decodificador',
     enc_badge:       'sin encoding',
@@ -855,16 +892,15 @@ const PROVEEDORES = {
     tol_max:         10,
     tol_default:     3,         // tolerancia_x = x_tolerance de pdfplumber (fusión de caracteres)
     has_tol_col:     true,      // ExtractorTexto usa tol_col para asignación a columna
-    tol_col_default: 12,
+    tol_col_default: 18,
     tol_col_min:     0,
     tol_col_max:     40,
   },
   Cklass: {
     nombre:          'Cklass',
     comentario:      'Configuración Cklass — Extracción Fase 1 · Boutique Zepeda',
-    pag:             'PÁGINA',
-    id:              'MODELO',
-    precio:          'CRÉDITO',
+    campos:          { pag: 'PÁGINA', id: 'MODELO', precio: 'CRÉDITO' },
+    desviacion:      2,
     offset:          0,
     enc_desc:        'PDF limpio — extracción directa sin decodificador',
     enc_badge:       'sin encoding',
@@ -881,9 +917,8 @@ const PROVEEDORES = {
   Otro: {
     nombre:          'Otro',
     comentario:      'Configuración — Extracción Fase 1 · Boutique Zepeda',
-    pag:             '',
-    id:              '',
-    precio:          '',
+    campos:          { pag: '', id: '', precio: '' },
+    desviacion:      2,
     offset:          0,
     enc_desc:        'Configura el offset según el proveedor — 0 para PDF limpio',
     enc_badge:       'configurable',
@@ -900,6 +935,40 @@ const PROVEEDORES = {
 };
 
 let proveedor = 'PS';
+let marcar    = false;                          // marcar_importados / marcar_premium
+const camposLibres = { pag: '', id: '', precio: '' };   // lo que se escribe en "Otro"
+
+function setMarcar(valor) {
+  marcar = valor;
+  $('tabla-false').classList.toggle('active', !valor);
+  $('tabla-true').classList.toggle('active', valor);
+  upd();
+}
+
+function renderCampos() {
+  const info = PROVEEDORES[proveedor];
+  const grid = $('campos-grid');
+  grid.innerHTML = '';
+  Object.keys(info.campos).forEach((campo, i) => {
+    const { tag, columna } = CAMPOS[campo];
+    const card = document.createElement('div');
+    card.className = 'campo-card';
+    card.innerHTML = `
+      <div class="campo-tag">Campo ${i + 1} — ${tag}</div>
+      ${info.libre
+        ? '<input class="campo-input" placeholder="nombre exacto en el PDF"/>'
+        : `<div class="campo-valor">${info.campos[campo]}</div>`}
+      <div class="campo-alias">${columna
+        ? `→ columna <code style="color:var(--green);font-family:var(--mono);font-size:11px;">${columna}</code>`
+        : '→ calcula los precios, no se guarda'}</div>`;
+    if (info.libre) {
+      const inp = card.querySelector('input');
+      inp.value = camposLibres[campo];
+      inp.oninput = () => { camposLibres[campo] = inp.value.trim(); upd(); };
+    }
+    grid.appendChild(card);
+  });
+}
 
 function setProveedor(p) {
   proveedor = p;
@@ -909,22 +978,21 @@ function setProveedor(p) {
 
   const info = PROVEEDORES[p];
 
-  // Campos — estáticos vs libres
-  ['pag','id','precio'].forEach(campo => {
-    const key    = campo === 'precio' ? 'precio' : campo;
-    const valEl  = $('campo-'+campo+'-val');
-    const inpEl  = $('campo-'+campo+'-input');
-    if (info.libre) {
-      valEl.style.display = 'none';
-      inpEl.style.display = '';
-    } else {
-      valEl.style.display = '';
-      inpEl.style.display = 'none';
-      valEl.textContent   = info[key];
-    }
-  });
-
+  // Campos del PDF
+  renderCampos();
   $('otro-hint').style.display = info.libre ? '' : 'none';
+
+  // Tabla de incrementos y versión
+  $('field-tabla').style.display   = info.marcar ? '' : 'none';
+  $('field-version').style.display = info.has_version ? '' : 'none';
+  if (info.marcar) {
+    $('tabla-false').textContent = info.marcar.no;
+    $('tabla-true').textContent  = info.marcar.si;
+    $('tabla-clave').textContent = info.marcar.clave;
+  }
+  setMarcar(false);
+
+  $('desviacion_alerta').value = info.desviacion;
 
   // Encoding
   $('enc-desc').textContent  = info.enc_desc;
@@ -952,6 +1020,10 @@ function setProveedor(p) {
     tolColRow.style.display = 'none';
   }
 
+  // tol_row — solo Pakar
+  $('enc-row-tol-row').style.display = info.has_tol_row ? '' : 'none';
+  $('tol_row').value = 1;
+
   // Resaltar fila activa en la tabla de rangos
   Object.keys(PROVEEDORES).forEach(k => {
     const row = $('range-row-'+k);
@@ -976,9 +1048,7 @@ function validarTol() {
 
 function getCampo(campo) {
   const info = PROVEEDORES[proveedor];
-  if (info.libre) return sv('campo-'+campo+'-input');
-  const key = campo === 'precio' ? 'precio' : campo;
-  return info[key];
+  return info.libre ? camposLibres[campo] : info.campos[campo];
 }
 
 function getOffset() {
@@ -986,10 +1056,14 @@ function getOffset() {
   return PROVEEDORES[proveedor].offset;
 }
 
-function getTolCol() {
-  const info = PROVEEDORES[proveedor];
-  if (!info.has_tol_col) return null;
-  return parseInt($('tol_col').value) || 0;
+function num(id, porDefecto) {
+  const n = parseFloat($(id).value);
+  return Number.isNaN(n) ? porDefecto : n;
+}
+
+// 2 → "2.0", 1.5 → "1.5": igual que en los JSON escritos a mano
+function decimal(n) {
+  return Number.isInteger(n) ? n.toFixed(1) : String(n);
 }
 
 const SCRIPTS = { PS: 'extraer_price.py', Pakar: 'extraer_pakar.py' };
@@ -997,70 +1071,64 @@ function scriptProveedor() {
   return SCRIPTS[proveedor] || 'extraer_<proveedor>.py';
 }
 
-function buildConfig() {
-  const info = PROVEEDORES[proveedor];
-  const cfg = {
-    _comentario:     info.comentario,
-    _uso:            `python3 fase_1/${scriptProveedor()} --config fase_1/config/<este_archivo>.json`,
-    proveedor:       proveedor,
-    catalogo:        sv('catalogo'),
-    temporada:       sv('temporada'),
-    pdf_input:       'lista_cruda/' + sv('pdf_input'),
-    excel_output:    'precios/'     + sv('excel_output'),
-    encoding_offset: getOffset(),
-    tolerancia_x:    parseFloat(sv('tolerancia_x')) || info.tol_default,
-    col_pag:         getCampo('pag'),
-    col_id:          getCampo('id'),
-    col_precio:      getCampo('precio'),
-    desviacion_alerta: parseFloat($('desviacion_alerta').value) || 2,
-  };
-  const tc = getTolCol();
-  if (tc !== null) cfg.tol_col = tc;
-  return cfg;
-}
-
 function buildCfgStr() {
-  const c    = buildConfig();
   const info = PROVEEDORES[proveedor];
-  const tolColLine = info.has_tol_col
-    ? `\n    "tol_col":          ${c.tol_col},` : '';
-  return `{
-    "_comentario":     ${JSON.stringify(c._comentario)},
-    "_uso":            ${JSON.stringify(c._uso)},
+  const txt  = JSON.stringify;
+  const config = info.config || '<este_archivo>.json';
 
-    "proveedor":       ${JSON.stringify(c.proveedor)},
-    "catalogo":        ${JSON.stringify(c.catalogo)},
-    "temporada":       ${JSON.stringify(c.temporada)},
+  // Cada bloque se separa con una línea en blanco
+  const bloques = [
+    [
+      ['_comentario', txt(info.comentario)],
+      ['_uso',        txt(`python3 fase_1/${scriptProveedor()} --config fase_1/config/${config}`)],
+    ],
+    [
+      ['proveedor',   txt(proveedor)],
+      ['catalogo',    txt(sv('catalogo'))],
+      ['temporada',   txt(sv('temporada'))],
+      ...(info.has_version ? [['version', txt(sv('version'))]] : []),
+    ],
+    info.marcar ? [[info.marcar.clave, String(marcar)]] : [],
+    [
+      ['pdf_input',    txt('lista_cruda/' + sv('pdf_input'))],
+      ['excel_output', txt('precios/'     + sv('excel_output'))],
+    ],
+    [
+      ['encoding_offset', getOffset()],
+      ['tolerancia_x',    num('tolerancia_x', info.tol_default)],
+      ...(info.has_tol_col ? [['tol_col', num('tol_col', info.tol_col_default)]] : []),
+      ...(info.has_tol_row ? [['tol_row', decimal(num('tol_row', 1))]] : []),
+    ],
+    [
+      ['desviacion_alerta', decimal(num('desviacion_alerta', info.desviacion))],
+    ],
+    Object.keys(info.campos).map(campo => ['col_' + campo, txt(getCampo(campo))]),
+  ];
 
-    "pdf_input":       ${JSON.stringify(c.pdf_input)},
-    "excel_output":    ${JSON.stringify(c.excel_output)},
-
-    "encoding_offset": ${c.encoding_offset},
-    "tolerancia_x":    ${c.tolerancia_x},${tolColLine}
-
-    "desviacion_alerta": ${c.desviacion_alerta},
-
-    "col_pag":         ${JSON.stringify(c.col_pag)},
-    "col_id":          ${JSON.stringify(c.col_id)},
-    "col_precio":      ${JSON.stringify(c.col_precio)}
-}`;
+  const lineas = ([clave, valor]) => '    ' + `"${clave}":`.padEnd(18) + ' ' + valor;
+  return '{\n'
+    + bloques.filter(b => b.length).map(b => b.map(lineas).join(',\n')).join(',\n\n')
+    + '\n}';
 }
 
 function upd() {
   const raw  = buildCfgStr();
   const html = raw.split('\n').map(l =>
-    l.replace(/"([^"]+)":/g, '<span class="jk">"$1"</span>:')
-     .replace(/:\s*(true|false)/g,  ': <span class="jb">$1</span>')
-     .replace(/:\s*"([^"]*)"/g,     ': <span class="jv">"$1"</span>')
-     .replace(/:\s*(-?[\d.]+)/g,    ': <span class="jn">$1</span>')
+    l.replace(/</g, '&lt;')
+     .replace(/^(\s*)"([^"]+)":/,        '$1<span class="jk">"$2"</span>:')
+     .replace(/(<\/span>:\s*)(true|false)/, '$1<span class="jb">$2</span>')
+     .replace(/(<\/span>:\s*)(".*")/,       '$1<span class="jv">$2</span>')
+     .replace(/(<\/span>:\s*)(-?[\d.]+)/,   '$1<span class="jn">$2</span>')
   ).join('\n');
   $('jsonPre').innerHTML = html;
+  $('jsonNombre').textContent = PROVEEDORES[proveedor].config || 'config_extractor.json';
 
   const pdf = sv('pdf_input');
   const xls = sv('excel_output');
   if (pdf && xls) {
     const nombre = pdf.replace('.pdf','').replace(/\s+/g,'_');
-    $('cmdBar').textContent = `python3 fase_1/${scriptProveedor()} --config fase_1/config/config_${nombre}.json`;
+    const config = PROVEEDORES[proveedor].config || `config_${nombre}.json`;
+    $('cmdBar').textContent = `python3 fase_1/${scriptProveedor()} --config fase_1/config/${config}`;
     $('cmdBar').style.display = '';
     $('alerta').style.display = 'none';
   } else {
@@ -1072,7 +1140,7 @@ function copiar() {
   const pdf = sv('pdf_input');
   const xls = sv('excel_output');
   if (!pdf || !xls) {
-    $('alerta').style.display = '';
+    $('alerta').style.display = 'block';
     setTimeout(() => $('alerta').style.display = 'none', 3000);
     return;
   }
@@ -1089,10 +1157,9 @@ function limpiar() {
   $('excel_output').value       = '';
   $('catalogo').value           = '';
   $('temporada').value          = '';
+  $('version').value            = '';
   $('encoding_offset').value    = '0';
-  $('desviacion_alerta').value  = '2';
-  ['pag','id','precio'].forEach(c => $('campo-'+c+'-input').value = '');
-  $('tol_col').value = '0';
+  Object.keys(camposLibres).forEach(c => camposLibres[c] = '');
   setProveedor('PS');
 }
 

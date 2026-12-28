@@ -66,25 +66,15 @@ Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcio
 
 **Fase 3** (`fase_3/publicar.py`, solo biblioteca estándar): sube el PDF final a GitHub Releases de `magic-town/bz-catalogos` con `gh` y actualiza `CATALOGOS/catalogos.json` y la portada en el repo `boutique-zepeda-site`. Proveedor y temporada se deducen de la ruta `<Proveedor>/cat_precios/<temporada>/`; las equivalencias están en `fase_3/config/config_publicar.json` (`premium` e `importados` cuentan como temporada y usan el release `oi-2026`). Una tarjeta se identifica por proveedor + categoría + temporada. `fase_2/salidas/` mezcla pruebas y versiones finales: Sonia decide cuál es la final y la mueve a mano a `cat_precios/`, así que nada debe publicar ni limpiar `salidas/` automáticamente. `bz-catalogos` es público: nunca subir ahí originales ni listas de precios del proveedor.
 
-**Paneles HTML** (`fase_2/config/configurador.html`, `fase_1/config/archivo/panel_extraer_campos.html`): Sonia los usa para generar el JSON y lo pega en el config. Si se agrega o renombra una clave del JSON, actualizar también el configurador y `docs/CHECKLIST.md`.
+**Paneles HTML**: si se agrega o renombra una clave del JSON, actualizar también el panel de esa fase y `docs/CHECKLIST.md`.
+- `fase_2/config/configurador.html`: Sonia lo usa para generar el JSON y lo pega en el config.
+- `fase_1/config/archivo/panel_extraer_campos.html`: solo respaldo visual; el JSON de Fase 1 se llena a mano. Se queda en `archivo/` a propósito (ver `fase_1/docs/PRECIOS.md`). En `PS` y `Pakar`, su salida debe coincidir con `config_price.json` y `config_pakar.json`.
 
 **Imágenes de documentación**: van en `imagenes/asset_repo/` como `.webp`. Si aparece un `.png` nuevo ahí, convertirlo con `cwebp -q 85` (o `-lossless` si sale más pesado), borrar el `.png` y actualizar la extensión en todos los `.md`/`.html` que lo citen. Las imágenes que ningún archivo cite se borran. Excepción: los logos de `imagenes/logos/`, que Fase 2 estampa como PNG con transparencia.
 
 **Datos**: PDFs y `diagnosticos/` están en `.gitignore`; `fase_1/salida/tabla_*.xlsx` sí se versiona a propósito (se comparte entre máquinas vía `sync.sh`); los subdirectorios `archivo/` son el respaldo manual de configs y listas ya usadas (ver `MANTENIMIENTO_CLEANING` abajo y `docs/MANTENIMIENTO.md`).
 
-### Próxima tarea: `fase_1/config/archivo/panel_extraer_campos.html`
-
-Debe ser la plantilla actualizada del JSON que usa la Fase 1. Hoy genera el formato anterior. Borrar esta sección al terminar.
-
-- **Problema:** no escribe `marcar_premium` ni `marcar_importados`. Sin esa clave, el script usa la tabla estándar o la nacional sin avisar, y un catálogo premium o de importados sale con precios equivocados.
-- **Sobra:** `col_precio` (`Sug_credito`, `2 PAGOS`) y la tarjeta "Precio base"; los scripts ya no los leen.
-- **Falta en Price Shoes:** `version`, `marcar_importados`, `col_marca`, `col_corrida`, `col_claves`, `col_modelo`.
-- **Falta en Pakar:** `marcar_premium`, `tol_row`, `col_marca`, `col_talla`, `col_modelo`, `col_clave`. Además, propone `tol_col` 12 y el config vigente usa 18.
-- **Referencia:** `config_price.json` y `config_pakar.json`. Cklass y Otro se conservan sin cambios.
-- **Decidir antes de editar:** si el panel sale de `archivo/`, que es para respaldos, a `fase_1/config/`; y si se agrega a `docs/CHECKLIST.md`, que hoy pide editar el JSON a mano.
-- **Validar:** con los mismos datos, el JSON del panel debe tener las mismas claves y valores que los dos configs vigentes.
-
-### Después: `docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`
+### Próxima tarea: `docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`
 
 Es la guía manual para cuando `extraer_<proveedor>.py` da `ERROR`: un LLM saca las columnas del PDF y `precios_tabla.ods` calcula el precio. Se quedó con el método anterior; hay que pasarla al de `fase_1/docs/PRECIOS.md`, que ya está cerrado. Borrar esta sección al terminar.
 
