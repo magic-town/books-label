@@ -72,7 +72,19 @@ Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcio
 
 **Datos**: PDFs y `diagnosticos/` están en `.gitignore`; `fase_1/salida/tabla_*.xlsx` sí se versiona a propósito (se comparte entre máquinas vía `sync.sh`); los subdirectorios `archivo/` son el respaldo manual de configs y listas ya usadas (ver `MANTENIMIENTO_CLEANING` abajo y `docs/MANTENIMIENTO.md`).
 
-### Próxima tarea: `docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`
+### Próxima tarea: `fase_1/config/archivo/panel_extraer_campos.html`
+
+Debe ser la plantilla actualizada del JSON que usa la Fase 1. Hoy genera el formato anterior. Borrar esta sección al terminar.
+
+- **Problema:** no escribe `marcar_premium` ni `marcar_importados`. Sin esa clave, el script usa la tabla estándar o la nacional sin avisar, y un catálogo premium o de importados sale con precios equivocados.
+- **Sobra:** `col_precio` (`Sug_credito`, `2 PAGOS`) y la tarjeta "Precio base"; los scripts ya no los leen.
+- **Falta en Price Shoes:** `version`, `marcar_importados`, `col_marca`, `col_corrida`, `col_claves`, `col_modelo`.
+- **Falta en Pakar:** `marcar_premium`, `tol_row`, `col_marca`, `col_talla`, `col_modelo`, `col_clave`. Además, propone `tol_col` 12 y el config vigente usa 18.
+- **Referencia:** `config_price.json` y `config_pakar.json`. Cklass y Otro se conservan sin cambios.
+- **Decidir antes de editar:** si el panel sale de `archivo/`, que es para respaldos, a `fase_1/config/`; y si se agrega a `docs/CHECKLIST.md`, que hoy pide editar el JSON a mano.
+- **Validar:** con los mismos datos, el JSON del panel debe tener las mismas claves y valores que los dos configs vigentes.
+
+### Después: `docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`
 
 Es la guía manual para cuando `extraer_<proveedor>.py` da `ERROR`: un LLM saca las columnas del PDF y `precios_tabla.ods` calcula el precio. Se quedó con el método anterior; hay que pasarla al de `fase_1/docs/PRECIOS.md`, que ya está cerrado. Borrar esta sección al terminar.
 
