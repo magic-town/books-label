@@ -72,6 +72,18 @@ Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcio
 
 **Datos**: PDFs y `diagnosticos/` están en `.gitignore`; `fase_1/salida/tabla_*.xlsx` sí se versiona a propósito (se comparte entre máquinas vía `sync.sh`); los subdirectorios `archivo/` son el respaldo manual de configs y listas ya usadas (ver `MANTENIMIENTO_CLEANING` abajo y `docs/MANTENIMIENTO.md`).
 
+### Próxima tarea: `docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`
+
+Es la guía manual para cuando `extraer_<proveedor>.py` da `ERROR`: un LLM saca las columnas del PDF y `precios_tabla.ods` calcula el precio. Se quedó con el método anterior; hay que pasarla al de `fase_1/docs/PRECIOS.md`, que ya está cerrado. Borrar esta sección al terminar.
+
+- **Problema:** la hoja parte de `Sug_credito` (Price Shoes) y `2 PAGOS` (Pakar) y les suma pesos fijos por rango (hoja `precios`, columna `sumar`). Los scripts aplican un porcentaje al precio socio. Los precios no coinciden en ninguno de los dos proveedores: el ID `1340021` da $760 a mano y $690 con el script.
+- **Archivo:** `~/boutique_zepeda/pto_montaje/books_label_backup/fase_2/precios/precios_tabla.ods`, en `envy`. La guía cita mal la ruta. `actuary` ve ese mismo archivo montado en `~/puerto-sonia/pto_montaje/`; no son dos copias. No tiene macros: es una hoja por catálogo, con fórmulas.
+- **Cambiar en los prompts:** pedir `Claves` (Price Shoes: columna 8 en Ofertas Licencias, 10 en Escolar e Importados) y `CLAVE` (Pakar: columna 9), como texto.
+- **Cambiar en la hoja:** obtener el precio socio quitando las letras de la clave (`1PS399` → 1399, `C104P9` → 1049) y aplicar la quinta columna de la tabla que corresponda, con redondeo a la decena. Fórmula candidata, sin probar: `VALUE(REGEX(C2;"[^0-9]";"";"g"))`.
+- **Cambiar en la guía:** la ruta del archivo, los nombres de columnas y las capturas que muestran la hoja anterior.
+- **Decidir con Gabriel antes de editar:** si la hoja da solo `precio_venta` o los tres precios; si se adapta `precios_tabla.ods` o se hace un archivo nuevo; y si el precio socio puede quedar visible ahí. La hoja sería otra copia de las tablas de incrementos, así que la regla de las calculadoras tendría que incluirla.
+- **Validar:** con listas que el script sí lee, una de cada proveedor, el `precio_venta` de la hoja debe ser idéntico por ID al de `fase_2/precios/`.
+
 ---
 
 # books-label — Alcance y visión del proyecto
