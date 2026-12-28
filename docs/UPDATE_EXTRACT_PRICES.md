@@ -1,4 +1,4 @@
-# Actulizar extracción e implementación de precios de Proveedores
+# Actualizar extracción e implementación de precios de Proveedores
 
 ## Target
 
@@ -56,7 +56,7 @@ Solo existe en @fase_2/config/configurador.html no tiene mayor implicación, se 
 
 #### Precios
 
-Se conserva el mismo flujo, cuando se necesite hacer algún cambio de precios, se hace manualmente en `TABLA_INCREMENTOS` Y `TABLA_INCREMENTOS_IMPORTADOS` para que se refleje en los porcentajes aplicados a `contado_antes`, `contado_despues`, `precio_venta` como ya funciona actualmente. El cambio debe verse reflejado en las calculadoras locales ya comnetadas, **no** es una tarea propie del pipeline de books-label (CHECKLIST.md).
+Se conserva el mismo flujo, cuando se necesite hacer algún cambio de precios, se hace manualmente en `TABLA_INCREMENTOS` Y `TABLA_INCREMENTOS_IMPORTADOS` para que se refleje en los porcentajes aplicados a `contado_antes`, `contado_despues`, `precio_venta` como ya funciona actualmente. El cambio debe verse reflejado en las calculadoras locales ya comnetadas, **no** es una tarea propia del pipeline de books-label (CHECKLIST.md). En esta iteración se hará la implementación en local, pero insito que su documentación no es propia de este proyecto, es una auxiliar externo.
 
 #### Extracción para `tabla_price.xlsx`
 
@@ -157,5 +157,9 @@ COLUMNAS_STD = ["id", "catalogo", "temp", "pag", "marca", "talla", "modelo"
 ```
 
 La variable `version` no existe para este proveedor.
+
+### Cklass, Otros
+
+Sin cambios.
 
 
