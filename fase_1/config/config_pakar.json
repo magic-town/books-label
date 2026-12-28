@@ -22,6 +22,6 @@
     "col_id":          "CÓDIGO",
     "col_marca":       "MARCA",
     "col_talla":       "TALLA",
-    "col_clave":       "CLAVE",
-    "col_precio":      "2 PAGOS"
+    "col_modelo":      "MODELO",
+    "col_clave":       "CLAVE"
 }

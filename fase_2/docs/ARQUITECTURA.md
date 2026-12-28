@@ -21,8 +21,9 @@ Cada script es independiente, se ejecuta desde la raíz del repo y lee todos sus
 ## Fase 1 — `extraer_price.py`, `extraer_pakar.py`
 
 - Un script por proveedor con la misma forma: `Extractor<X>` lee el PDF con `pdfplumber` y asigna cada palabra a una columna según su coordenada X, calibrada con el encabezado. `Procesador<X>` orquesta y escribe las dos salidas.
+- `comun.py` tiene lo que comparten: la lectura por celda (`modelo` en ambos y `marca` en Price Shoes), que usa las líneas de la tabla del PDF, y la escritura acumulativa en xlsx.
 - Price Shoes: algunos PDFs usan una codificación propia de los dígitos; se detecta por página y se decodifica con `encoding_offset`.
-- El precio de venta se calcula con `TABLA_INCREMENTOS` o `TABLA_INCREMENTOS_IMPORTADOS` (el JSON elige con `marcar_importados`). **Las tablas de incremento están en el código, no en el JSON.**
+- Los precios son precio socio × incremento por rango. Price Shoes usa `TABLA_INCREMENTOS` o `TABLA_INCREMENTOS_IMPORTADOS` (`marcar_importados`); Pakar, `TABLA_INCREMENTOS_ESTANDAR` o `TABLA_INCREMENTOS_PREMIUM` (`marcar_premium`). **Las tablas están en el código, no en el JSON.** Detalle en `fase_1/docs/PRECIOS.md`.
 - Rutas: `pdf_input` es relativo a `fase_1/`. De `excel_output` solo se usa el nombre del archivo. Las salidas se derivan de `REPO_DIR` (la raíz del repo).
 - Si una corrida se interrumpe y se repite, se duplican filas en `tabla_<proveedor>.xlsx`.
 

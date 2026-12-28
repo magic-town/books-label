@@ -65,7 +65,11 @@ Outputs
 ─────────────────────────────────────────────────────────────────
 fase_1/salida/tabla_price.xlsx   (acumulativo, pestaña por proveedor)
     id | catalogo | temp | pag | marca | corrida |
-    contado_antes | contado_despues | precio_venta | fecha
+    modelo | contado_antes | contado_despues | precio_venta |
+    version | fecha
+
+    `marca` y `modelo` se leen por celda, con las líneas de la tabla del
+    PDF (ver fase_1/comun.py). `version` se captura a mano en el JSON.
 
     `claves` se extrae del PDF y se normaliza a numérico, pero ya NO
     vive en el spreadsheet (ni siquiera como columna oculta): es una
@@ -99,8 +103,9 @@ from datetime import datetime
 
 import pandas as pd
 import pdfplumber
-from openpyxl import Workbook, load_workbook
-from openpyxl.styles import Alignment, PatternFill, Font
+from openpyxl import Workbook
+
+from comun import LectorCeldas, abrir_o_crear_xlsx, abrir_pestaña, estilizar_encabezado
 
 # ─────────────────────────────────────────────
 #  Rutas fijas
@@ -111,8 +116,8 @@ FASE2_PRECIOS_DIR = os.path.join(REPO_DIR, "fase_2", "precios")
 SALIDA_PRICE_PATH = os.path.join(REPO_DIR, "fase_1", "salida", "tabla_price.xlsx")
 
 COLUMNAS_STD = [
-    "id", "catalogo", "temp", "pag", "marca", "corrida",
-    "contado_antes", "contado_despues", "precio_venta",
+    "id", "catalogo", "temp", "pag", "marca", "corrida", "modelo",
+    "contado_antes", "contado_despues", "precio_venta", "version",
     "fecha",
 ]
 
@@ -136,6 +141,9 @@ COLUMNAS_MULTILINEA = {"marca"}
 #   precio_venta    = round10(claves * (1 + pct_precio_venta))
 #
 # Cada tupla: (desde, hasta, pct_contado_completo, pct_contado_al_recibir, pct_precio_venta)
+#
+# Si cambias una tabla, hay que repetir el cambio en las calculadoras
+# locales de las dos máquinas (ver fase_1/docs/PRECIOS.md).
 #
 # Catálogo Nacional / Confort (default, marcar_importados=false)
 TABLA_INCREMENTOS = [
@@ -376,6 +384,8 @@ class ExtractorPS:
             "corrida": config.get("col_corrida", "Corrida"),
             "claves":  config.get("col_claves",  "Claves"),
         }
+        # `modelo` no entra en col_labels: se lee por celda, no por palabras.
+        self.col_modelo = config.get("col_modelo", "Modelo")
         # Tolerancia vertical para fusionar sub-filas fragmentadas
         # (marcas partidas en múltiples líneas).
         self._merge_y = config.get("merge_y", 16)
@@ -383,6 +393,7 @@ class ExtractorPS:
     def extraer(self, pdf_path: str) -> pd.DataFrame:
         registros   = []
         col_x       = None
+        x_modelo    = None
         ids_pdf_col = 0
 
         registros_por_pagina = []
@@ -396,8 +407,10 @@ class ExtractorPS:
                     self.logger.info(f"  Pág {i}: sin palabras — omitida")
                     continue
 
+                decodificar = None
                 if _tiene_encoding_ps(raw):
-                    words = [{**w, "text": _decodificar(w["text"], self.offset)} for w in raw]
+                    decodificar = lambda t: _decodificar(t, self.offset)
+                    words = [{**w, "text": decodificar(w["text"])} for w in raw]
                     self.logger.debug(f"  Pág {i}: encoding PS → offset={self.offset}")
                 else:
                     words = raw
@@ -405,6 +418,7 @@ class ExtractorPS:
 
                 nuevo_cx = self._detectar_encabezado(words)
                 if nuevo_cx:
+                    x_modelo = nuevo_cx.pop("modelo", None)
                     col_x = nuevo_cx
                     resumen = "  ".join(f"{k}@x={v:.1f}" for k, v in col_x.items())
                     self.logger.debug(f"  Pág {i}: encabezado OK — {resumen}")
@@ -433,12 +447,15 @@ class ExtractorPS:
 
                 filas = self._extraer_filas(words, col_x)
                 antes = len(registros)
+                lector = LectorCeldas(page, decodificar)
                 for fila in filas:
+                    marca, modelo = self._leer_celdas(lector, fila, col_x, x_modelo)
                     registros.append({
                         "pag":     fila.get("pag", "").strip(),
                         "id":      fila.get("id",  "").strip(),
-                        "marca":   fila.get("marca", "").strip(),
+                        "marca":   marca,
                         "corrida": fila.get("corrida", "").strip(),
+                        "modelo":  modelo,
                         # claves: numérico, variable privada — base de
                         # cálculo de contado_antes, contado_despues y
                         # precio_venta (no se escribe en el spreadsheet).
@@ -452,11 +469,25 @@ class ExtractorPS:
         _log_estadisticas_pagina(self.logger, self.config, registros_por_pagina)
 
         df = pd.DataFrame(registros) if registros else pd.DataFrame(columns=[
-            "pag", "id", "marca", "corrida", "claves"
+            "pag", "id", "marca", "corrida", "modelo", "claves"
         ])
         df = self._filtrar(df)
         df.attrs["ids_esperados_pdf"] = ids_pdf_col
         return df
+
+    @staticmethod
+    def _leer_celdas(lector: LectorCeldas, fila: dict, col_x: dict, x_modelo: float | None) -> tuple:
+        """(marca, modelo) del renglón, leídos por celda. Si el PDF no trae
+        las líneas de la tabla, `marca` conserva lo leído por palabras y
+        `modelo` queda vacío."""
+        marca, modelo = None, None
+        y = fila.get("y_id")
+        if y is not None:
+            if "marca" in col_x:
+                marca = lector.marca(col_x["marca"], y)
+            if x_modelo is not None:
+                modelo = lector.modelo(x_modelo, y)
+        return marca or fila.get("marca", "").strip(), modelo or ""
 
     # Columnas obligatorias: sin ellas no se acepta la fila como encabezado.
     _COLS_OBLIGATORIAS = ("pag", "id", "claves")
@@ -489,8 +520,9 @@ class ExtractorPS:
         de referencia.
 
         "pag" e "id" en la misma fila anclan la búsqueda del encabezado.
-        pag/id/claves son obligatorias; el resto se agrega si se
-        encuentra (tolerancia Y ±15px, con fallback por subcadena).
+        pag/id/claves son obligatorias; el resto, incluida "modelo", se
+        agrega si se encuentra (tolerancia Y ±15px, con fallback por
+        subcadena).
         """
         filas_y = {}
         for w in words:
@@ -504,13 +536,14 @@ class ExtractorPS:
                 continue
 
             col_x = {}
-            for nombre, label in self.col_labels.items():
+            etiquetas = {**self.col_labels, "modelo": self.col_modelo}
+            for nombre, label in etiquetas.items():
                 x = self._buscar_columna(label, y, filas_y, ys_sorted)
                 if x is not None:
                     col_x[nombre] = x
 
             if all(c in col_x for c in self._COLS_OBLIGATORIAS):
-                faltantes = [c for c in self.col_labels if c not in col_x]
+                faltantes = [c for c in etiquetas if c not in col_x]
                 if faltantes:
                     self.logger.warning(f"  ⚠️  Encabezado sin columnas: {', '.join(faltantes)}")
                 return col_x
@@ -550,6 +583,8 @@ class ExtractorPS:
 
             y_key = round(w["top"])
             filas_raw.setdefault(y_key, {})
+            if col == "id":
+                filas_raw[y_key]["y_id"] = (w["top"] + w["bottom"]) / 2
             prev = filas_raw[y_key].get(col, "")
             filas_raw[y_key][col] = (prev + " " + token).strip() if prev else token
 
@@ -597,36 +632,8 @@ class ExtractorPS:
 
 
 # ─────────────────────────────────────────────
-#  Escritura acumulativa en xlsx
+#  Precios derivados y escritura de tabla_price.xlsx
 # ─────────────────────────────────────────────
-
-def _abrir_o_crear_xlsx(path: str):
-    if os.path.isfile(path):
-        return load_workbook(path)
-    wb = Workbook()
-    wb.remove(wb.active)
-    return wb
-
-
-def _obtener_o_crear_pestaña(wb, nombre: str, columnas: list):
-    """Devuelve la hoja; la crea con encabezado si no existe."""
-    if nombre in wb.sheetnames:
-        return wb[nombre]
-    ws = wb.create_sheet(title=nombre)
-    ws.append(columnas)
-    return ws
-
-
-def _estilizar_encabezado(ws):
-    for cell in ws[1]:
-        cell.fill      = PatternFill(start_color="1F4E79", end_color="1F4E79", fill_type="solid")
-        cell.font      = Font(name="Calibri", color="FFFFFF", bold=False)
-        cell.alignment = Alignment(horizontal="center")
-    ws.freeze_panes = "A2"
-    for row in ws.iter_rows(min_row=2, max_row=ws.max_row):
-        for cell in row:
-            cell.alignment = Alignment(horizontal="right")
-
 
 def _calcular_derivados(record, tabla_incrementos: list = TABLA_INCREMENTOS) -> dict:
     """Calcula contado_antes, contado_despues y precio_venta a partir de
@@ -677,10 +684,11 @@ def escribir_tabla_price(
     proveedor = config.get("proveedor", "PS").strip()
     catalogo  = config.get("catalogo", "")
     temporada = config.get("temporada", "")
+    version   = config.get("version", "")
     fecha     = datetime.now().strftime("%Y-%m-%d")
 
-    wb = _abrir_o_crear_xlsx(SALIDA_PRICE_PATH)
-    ws = _obtener_o_crear_pestaña(wb, proveedor, COLUMNAS_STD)
+    wb = abrir_o_crear_xlsx(SALIDA_PRICE_PATH)
+    ws = abrir_pestaña(wb, proveedor, COLUMNAS_STD)
 
     tabla_incrementos = _seleccionar_tabla_incrementos(config)
 
@@ -693,12 +701,13 @@ def escribir_tabla_price(
         ws.append([
             record.id, catalogo, temporada, record.pag,
             getattr(record, "marca", None), getattr(record, "corrida", None),
+            record.modelo,
             d["contado_antes"], d["contado_despues"], d["precio_venta"],
-            fecha,
+            version, fecha,
         ])
         nuevos += 1
 
-    _estilizar_encabezado(ws)
+    estilizar_encabezado(ws)
     wb.save(SALIDA_PRICE_PATH)
     logger.info(f"✅ {nuevos} registros → '{proveedor}' en {SALIDA_PRICE_PATH}")
     return nuevos
@@ -727,6 +736,7 @@ class ProcesadorPrice:
         self.logger.info(f"📄 PDF de entrada:  {self.pdf_path}")
         self.logger.info(f"🛢️  Salida:          {SALIDA_PRICE_PATH}")
         self.logger.info(f"📅 Temporada:       {config.get('temporada', '')}")
+        self.logger.info(f"🔖 Versión:         {config.get('version', '')}")
         self.logger.info(
             f"📦 Catálogo:        {'Importados' if config.get('marcar_importados', False) else 'Nacional/Confort'}"
         )
@@ -772,6 +782,19 @@ class ProcesadorPrice:
             else:
                 self.logger.warning(f"   ⚠ Extraídos {-diff} de más — posibles duplicados")
         self.logger.info(f"   Rango claves          : ${pmin} – ${pmax}")
+        sin_modelo = int((df["modelo"] == "").sum())
+        if sin_modelo:
+            self.logger.warning(f"   ⚠ {sin_modelo} registro(s) sin modelo")
+        tabla     = _seleccionar_tabla_incrementos(self.config)
+        fuera_ids = [
+            r.id for r in df.itertuples(index=False)
+            if _calcular_derivados(r, tabla)["precio_venta"] is None
+        ]
+        if fuera_ids:
+            self.logger.warning(
+                f"   ⚠ {len(fuera_ids)} registro(s) fuera de los rangos de la tabla — "
+                f"quedan sin precio: {', '.join(map(str, fuera_ids[:10]))}"
+            )
         self.logger.info("═" * 45)
 
         # ── fase_1/salida/tabla_price.xlsx ────────────────────────────

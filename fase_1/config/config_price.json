@@ -6,6 +6,7 @@
 
     "catalogo":        "Ofertas Licencias",
     "temporada":       "OI26",
+    "version":         "1ra enero",
 
     "marcar_importados": false,
 
@@ -21,5 +22,6 @@
     "col_id":          "ID",
     "col_marca":       "Marca",
     "col_corrida":     "Corrida",
-    "col_claves":      "Claves"
+    "col_claves":      "Claves",
+    "col_modelo":      "Modelo"
 }

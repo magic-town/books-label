@@ -103,7 +103,7 @@ Al terminar, el script reporta la tasa de etiquetado con un semáforo:
 
 ## Cómo funciona
 
-**Fase 1** lee el PDF de la lista con `pdfplumber` por posición de columnas: el encabezado (`Pag`, `ID`, `Claves`, …) calibra en qué coordenada X cae cada columna. Decodifica automáticamente la codificación propietaria de algunos PDFs de Price Shoes. Con la clave de precio del proveedor busca el rango en la tabla de incrementos (`TABLA_INCREMENTOS` o `TABLA_INCREMENTOS_IMPORTADOS`, definidas en cada extractor) y calcula el precio de contado y el precio de venta.
+**Fase 1** lee el PDF de la lista con `pdfplumber` por posición de columnas: el encabezado (`Pag`, `ID`, `Claves`, …) calibra en qué coordenada X cae cada columna. Decodifica automáticamente la codificación propietaria de algunos PDFs de Price Shoes. Con la clave de precio del proveedor busca el rango en la tabla de incrementos definida en cada extractor y calcula el precio de contado y el precio de venta (detalle en [`fase_1/docs/PRECIOS.md`](fase_1/docs/PRECIOS.md)).
 
 **Fase 2** procesa el catálogo página por página (detalle en [`fase_2/docs/ARQUITECTURA.md`](fase_2/docs/ARQUITECTURA.md)):
 
@@ -135,7 +135,8 @@ El formato de ID depende del proveedor y se elige con `id_proveedor` en el JSON:
 ```text
 .
 ├── fase_1/
-│   ├── extraer_price.py · extraer_pakar.py
+│   ├── extraer_price.py · extraer_pakar.py · comun.py
+│   ├── docs/              PRECIOS
 │   ├── config/            configs por proveedor (+ archivo/ con respaldos y el panel de campos)
 │   ├── lista_cruda/       PDFs de listas de precios (no versionados)
 │   └── salida/            tabla_price.xlsx · tabla_pakar.xlsx (históricos, versionados)

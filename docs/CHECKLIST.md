@@ -63,7 +63,7 @@ sube_cambios
 
 ### Preparar los archivos
 
-- [ ] Validar en pantalla 🖥️ que el catálogo y la lista coincidan en `ID`, `páginas` y `precio_base`.
+- [ ] Validar en pantalla 🖥️ que el catálogo y la lista coincidan en `ID`, `páginas` y precio.
 - [ ] Copiar la lista a la fase 1 y el catálogo a la fase 2:
 
 ```bash
@@ -130,6 +130,7 @@ source venv_catalogo/bin/activate
 |---|---|
 | `catalogo` | Nombre del catálogo |
 | `temporada` | Temporada, por ejemplo `OI26` |
+| `version` | Solo Price Shoes: versión de la lista, por ejemplo `1ra enero` |
 | `pdf_input` | `lista_cruda/<lista_catalogo_temp>.pdf` |
 | `excel_output` | `precios/<lista_catalogo_temp>.xlsx` |
 | `marcar_importados` | Solo Price Shoes: `true` si el catálogo es de importados; si no, `false` |

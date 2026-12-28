@@ -51,11 +51,16 @@ El repo se trabaja en paralelo desde dos máquinas, unidas por un túnel de Tail
 
 Pipeline en fases, cada una un script autónomo dirigido por un JSON (`--config`); los valores de negocio viven en el JSON, no en el código.
 
-**Fase 1** (`fase_1/extraer_<proveedor>.py`): un script por proveedor, misma forma (`Extractor<X>` lee el PDF con `pdfplumber` por coordenadas de columnas calibradas desde el encabezado → `Procesador<X>` orquesta y escribe). Las tablas de incremento de precio (`TABLA_INCREMENTOS`, `TABLA_INCREMENTOS_IMPORTADOS`) están en el código de cada extractor; el flag `marcar_importados` del JSON elige cuál. Produce dos salidas:
+**Fase 1** (`fase_1/extraer_<proveedor>.py`): un script por proveedor, misma forma (`Extractor<X>` lee el PDF con `pdfplumber` por coordenadas de columnas calibradas desde el encabezado → `Procesador<X>` orquesta y escribe). `fase_1/comun.py` tiene la lectura por celda (`marca`, `modelo`) y la escritura acumulativa en xlsx. Los precios son precio socio (oculto en `Claves`/`CLAVE`) × una tabla de incrementos que Gabriel ajusta a mano. Las tablas están en el código de cada extractor: Price Shoes `TABLA_INCREMENTOS` / `TABLA_INCREMENTOS_IMPORTADOS` (flag `marcar_importados`) y Pakar `TABLA_INCREMENTOS_ESTANDAR` / `TABLA_INCREMENTOS_PREMIUM` (flag `marcar_premium`). Detalle en `fase_1/docs/PRECIOS.md`. Produce dos salidas:
 - `fase_1/salida/tabla_<proveedor>.xlsx` — acumulativa (append por corrida, pestaña por proveedor). Una corrida parcial seguida de una exitosa genera duplicados.
 - `fase_2/precios/<nombre>.xlsx` — la lista que consume Fase 2 (el nombre sale de `excel_output`).
 
 Ambas rutas se derivan de la ubicación del script (`REPO_DIR`), así que funcionan sin importar dónde esté clonado el repo. `pdf_input` del JSON se resuelve relativo a `fase_1/`; de `excel_output` solo se usa el nombre del archivo.
+
+**Calculadoras locales** (auxiliar externo, fuera del pipeline y de `docs/CHECKLIST.md`): `calculadora_precios_proveedores.ods` lleva copiadas esas cuatro tablas en su macro, con los porcentajes en enteros (`0.40` → `40`). Está en `/home/gabriel/puerto-sonia/` (`actuary`) y `/home/sonia/boutique_zepeda/` (`envy`).
+- **Regla:** si git muestra un cambio en las tablas de `extraer_price.py` o `extraer_pakar.py`, sugerir el mismo cambio en las dos calculadoras y esperar autorización antes de escribir.
+- Las tablas están en `InitTablas`, dentro de `Basic/Standard/Module1.xml` del `.ods`, que es un zip. Reemplazar solo ese archivo: el diseño de cada calculadora es distinto y no se toca. Antes, comprobar que no esté abierta (`.~lock.*`) y dejar un respaldo.
+- En Price se teclea el precio socio; en Pakar, el `contado_completo`.
 
 **Fase 2** (`fase_2/catalogo_base.py`): clase única `EtiquetadorCatalogo`; `marcar()` es la única entrada pública. Todas las rutas del JSON (`pdf_input`, `excel_input`, `pdf_output`, `logo_path`, `presentaciones[].path`) se resuelven relativas a `fase_2/`. Por página: pdf2image → preprocesado Pillow → Tesseract (+ pasada invertida opcional, fusionada en `_fusionar_tokens`) → reconstrucción de tokens partidos → `_buscar_id` (exacto → ventana deslizante) → capa ReportLab fusionada con PyPDF2 → normalización con Ghostscript. Los logs solo van a consola. La variación por proveedor está concentrada en `_build_id_pattern`, `_extraer_id_candidato` y `_reconstruir_tokens` según `id_proveedor` (`PS`, `Pakar`, `Cklass`, `Otro`). Resumen técnico de ambas fases en `fase_2/docs/ARQUITECTURA.md`. En producción: Price Shoes y Pakar; Cklass está pendiente.
 
