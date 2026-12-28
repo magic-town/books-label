@@ -20,7 +20,7 @@ Hasta ahora la ingenieria de aplicación de precios se encuentra en:
 - @fase_1/extraer_price.py
 - @fase_1/extraer_pakar.py
 
-A partir de lo que encuentres, hallazgos y contenido significativo vas a crear: @fase_1/docs/PRECIOS.md para documentar el proceso de extracción y aplicación de precios.
+A partir de lo que encuentres, hallazgos y contenido significativo vas a crear: @fase_1/docs/PRECIOS.md para documentar el proceso de extracción y aplicación de precios. La estructura del documento no esta definida, tu la vas a deducir una vez que los cambios pasen las pruebas y el flujo sea el deseado.
 
 ### Proveedores
 
@@ -40,7 +40,7 @@ La variable `precio_socio` se deduce de `CLAVES` de los ficheros @fase_1/lista_c
 
 A diferencia de Price Shoes, en Pakar para el cálculo de `contado_completo`, `contado_al_recibir` y `precio_en_pagos` no se parte de `precio_socio` si no de `precio_base`. Esta situación se modifica y se detalla más adelante en la sección de cambios.
 
-**Nueva regla**: Es la misma de Price Shoes. Pakar tiene una implementacion de cálculo de precios en calculadoras locales en `sonia` y `gabriel`.
+**Nueva regla**: Es la misma de Price Shoes. Pakar tiene una implementacion de cálculo de precios en las calculadoras locales en `sonia` y `gabriel`, en los mismpo ficheros antes comentados-
 
 #### Cklass
 
@@ -56,7 +56,7 @@ Solo existe en @fase_2/config/configurador.html no tiene mayor implicación, se 
 
 #### Precios
 
-Se conserva mismo flujo, el cambio se hace manualmente en `TABLA_INCREMENTOS` Y `TABLA_INCREMENTOS_IMPORTADOS` sobre los porcentajes aplicados a `contado_antes`, `contado_despues`, `precio_venta` y lo anterior se debe ver reflejado en el resto del flujo incluyendo las calculadoras locales ya comnetadas.
+Se conserva el mismo flujo, cuando se necesite hacer algún cambio de precios, se hace manualmente en `TABLA_INCREMENTOS` Y `TABLA_INCREMENTOS_IMPORTADOS` para que se refleje en los porcentajes aplicados a `contado_antes`, `contado_despues`, `precio_venta` como ya funciona actualmente. El cambio debe verse reflejado en las calculadoras locales ya comnetadas, **no** es una tarea propie del pipeline de books-label (CHECKLIST.md).
 
 #### Extracción para `tabla_price.xlsx`
 
@@ -94,11 +94,11 @@ COLUMNAS_STD = [
 
 #### Precios
 
-Aqui hay que separar lo que vive en `books-label` y lo que vive en las calculadoras locales @/home/sonia/boutique_zepeda/calculadora_precios_proveedores.ods y @/home/gabriel/puerto-sonia/calculadora_precios_proveedores.ods, en adelante me refererire a ellas como `calculadoras locales` . Por que el ajuste correcto no lo tengo claro, te comparto la necesidad a implementar y tu decides el flujo y la corrección.
+Aqui hay que separar lo que vive en `books-label` y lo que vive en las calculadoras locales @/home/sonia/boutique_zepeda/calculadora_precios_proveedores.ods y @/home/gabriel/puerto-sonia/calculadora_precios_proveedores.ods, en adelante me referire a ellas como `calculadoras locales` . Por que el ajuste correcto no lo tengo claro, te comparto la necesidad a implementar y tu decides el flujo y la corrección.
 
-Las tablas actuales `TABLA_INCREMENTOS_ESTANDAR` y `TABLA_INCREMENTOS_PREMIUM` parten de `precio_baes` y desde ahi tengo conflictos, lo correcto es que partiera de `precio_socio` pero vamos por partes.
+Las tablas actuales `TABLA_INCREMENTOS_ESTANDAR` y `TABLA_INCREMENTOS_PREMIUM` parten de `precio_base` y desde ahi tengo conflictos, lo correcto es que partiera de `precio_socio` pero vamos por partes.
 
-Revise @fase_1/extraer_pakar.py y no encuentro si `precio_base = 2 PAGO` que se encuentra en @fase_1/lista_cr1uda/*.pdf o es `precio_base = precio_socio(1 + .4)` por que ambos precios coinciden, no exactamente, pero la diferencia es pequeña.
+Revise @fase_1/extraer_pakar.py y no encuentro si `precio_base = 2 PAGO` que se encuentra en @fase_1/lista_cr1uda/*.pdf o es `precio_base = precio_socio * (1 + .4)` por que ambos precios coinciden, no exactamente, pero la diferencia es pequeña.
 
 Entonces tengo 2 escenarios, para etiquetar los catalogos en `books-label` quiero partir de un porcentaje aplicado a `precio_socio` equivalente a Price Shoes, pero en las calculadoras locales conservar el calculo a partir de un `precio_base` pero que este ahora dependa de los ajustes que haga a `precio_socio`.
 
@@ -118,12 +118,12 @@ TABLA_INCREMENTOS_ESTANDAR = [
     RangoIncremento(0,    199,  0.40, 0.48, 0.65),
 ```
 
-**Calculadoras locales**.
+**Calculadoras locales**
 
 Contado Completo = Tercera columna de las TABLAS de @fase_1/extraer_pakar.py
 Contado al recibir = el porcentaje que incrementa `precio_socio` en la cuarta columna pero aplicado sobre contado completo, es decir, como estaba antes.
 
-El punto sutil es que en el input de la calculadora local, el cuadro de texto donde uno ingresa el preio, el usuario **no va a capturar** el precio socio, si no el `2 PAGO` de @fase_1/lista_cruda/*.pdf
+El punto sutil es que en el input de la calculadora local, el cuadro de texto donde uno ingresa el precio, el usuario **no va a capturar** el precio socio, **lo que captura es** el `contado_completo` que corresponde a la tercera columna de las TABLAS en @fase_1/extraer_pakar.py
 
 En otras palabras, el usuario ingresa `2 PAGO` en la caja de texto numerico y la calculadora devuelve el equivalente a los precios de sus tablas de @fase_1/extraer_pakar.py para los tres campos: `Contado Completo`, `Contado al Recibir`, `Precio en Pago`.
 
