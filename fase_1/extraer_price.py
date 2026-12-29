@@ -196,12 +196,17 @@ def _round_excel(value: float, digits: int) -> float:
     Con digits=-1 esto implementa exactamente la regla del negocio:
     unidad < 5 → redondea al decimal inferior; unidad >= 5 → redondea
     al decimal superior.
+
+    El round() previo quita el error de punto flotante, igual que en
+    extraer_pakar.py: 1325 * 1.40 da 1854.9999999999998 y sin él bajaría
+    a 1850 en vez de subir a 1860.
     """
+    value = round(float(value), 6)
     if digits < 0:
         factor = 10 ** (-digits)
-        return math.floor(float(value) / factor + 0.5) * factor
+        return math.floor(value / factor + 0.5) * factor
     factor = 10 ** digits
-    return math.floor(float(value) * factor + 0.5) / factor
+    return math.floor(value * factor + 0.5) / factor
 
 
 def _buscar_en_tabla(valor: float, tabla: list):
