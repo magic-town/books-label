@@ -76,7 +76,7 @@ Al terminar, la consola muestra los registros por página, el promedio y la desv
 
 La salida `tabla_<proveedor>.xlsx` es **acumulativa**: cada corrida agrega filas. Si una corrida se interrumpe, hay que borrar sus filas antes de repetirla para no duplicar registros. El archivo debe estar cerrado mientras corre el script.
 
-Si el formato de una lista impide la extracción automática, el procedimiento manual está en [`docs/EXTRAER_PRECIOS_SIN_SCRIPT.md`](docs/EXTRAER_PRECIOS_SIN_SCRIPT.md).
+Si el formato de una lista impide la extracción automática, todavía no hay un procedimiento alterno. La propuesta está suspendida provisionalmente hasta tener una lista atípica con la cual probarla: [`docs/PROPUESTA_CONTINGENCIA.md`](docs/PROPUESTA_CONTINGENCIA.md).
 
 ### Fase 2 — Etiquetar el catálogo
 

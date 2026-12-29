@@ -260,7 +260,11 @@ Algunas listas de Price Shoes o Pakar no siguen el formato habitual: cambian los
      width="85%"/>
 </div>
 
-Sigue la guía alterna 👉 [Extraer precios sin script](./EXTRAER_PRECIOS_SIN_SCRIPT.md)
+Por ahora no hay un procedimiento alterno: el anterior daba precios equivocados y se eliminó. Si te pasa:
+
+1. No borres el PDF de `fase_1/lista_cruda/`.
+2. Toma una captura del mensaje completo de la terminal.
+3. Avisa a Gabriel. Esa lista es la que hace falta para resolverlo 👉 [Propuesta de contingencia](./PROPUESTA_CONTINGENCIA.md)
 
 ---
 
