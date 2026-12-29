@@ -94,12 +94,7 @@ Con los mismos datos, el panel debe dar el mismo JSON que esos dos archivos. Si 
 
 `calculadora_precios_proveedores.ods` es un auxiliar externo para consultar precios en la tienda y no forma parte del pipeline. Usa una copia de estas tablas, con los porcentajes en enteros (`40` = `0.40`).
 
-| | Qué se teclea | Qué hace |
-|---|---|---|
-| Price Shoes | Precio socio | Aplica la tabla, igual que el script |
-| Pakar | `contado_completo` | Devuelve ese mismo precio como Contado Completo, busca el precio socio que le corresponde en la tabla y calcula los otros dos |
-
-En Pakar, el precio tecleado ya viene redondeado. Para recuperar el precio socio real, la calculadora busca solo precios terminados en 9, como el 96 % de los de Pakar. Así, su Precio en Pagos coincide con la etiqueta en 97–98 de cada 100 productos; en el resto varía $10, rara vez $20.
+En "Ingresa precio" se teclea el **precio socio**, tanto en Price Shoes como en Pakar. La calculadora aplica la tabla y el redondeo igual que el script, así que su Precio en Pagos es el mismo de la etiqueta. La coma de miles se ignora: `1,049` y `1049` dan lo mismo.
 
 ## Otros proveedores
 
