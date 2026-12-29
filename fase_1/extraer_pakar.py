@@ -98,34 +98,34 @@ RangoIncremento = namedtuple(
 
 # Catálogo Estándar (default, marcar_premium=false)
 TABLA_INCREMENTOS_ESTANDAR = [
-    RangoIncremento(0,    199,  0.40, 0.48, 0.65),
-    RangoIncremento(200,  399,  0.40, 0.48, 0.65),
-    RangoIncremento(400,  599,  0.40, 0.48, 0.65),
-    RangoIncremento(600,  799,  0.40, 0.48, 0.68),
-    RangoIncremento(800,  999,  0.40, 0.48, 0.68),
-    RangoIncremento(1000, 1199, 0.40, 0.48, 0.68),
-    RangoIncremento(1200, 1399, 0.40, 0.50, 0.69),
-    RangoIncremento(1400, 1599, 0.40, 0.50, 0.69),
-    RangoIncremento(1600, 1799, 0.40, 0.50, 0.68),
-    RangoIncremento(1800, 1999, 0.40, 0.50, 0.67),
-    RangoIncremento(2000, 2999, 0.40, 0.50, 0.65),
-    RangoIncremento(3000, 6500, 0.40, 0.50, 0.67),
+    RangoIncremento(0,    199,  0.32, 0.41, 0.52),
+    RangoIncremento(200,  399,  0.32, 0.41, 0.52),
+    RangoIncremento(400,  599,  0.32, 0.41, 0.52),
+    RangoIncremento(600,  799,  0.32, 0.41, 0.52),
+    RangoIncremento(800,  999,  0.33, 0.42, 0.53),
+    RangoIncremento(1000, 1199, 0.33, 0.42, 0.53),
+    RangoIncremento(1200, 1399, 0.33, 0.42, 0.54),
+    RangoIncremento(1400, 1599, 0.33, 0.42, 0.54),
+    RangoIncremento(1600, 1799, 0.34, 0.43, 0.55),
+    RangoIncremento(1800, 1999, 0.34, 0.43, 0.55),
+    RangoIncremento(2000, 2999, 0.35, 0.44, 0.58),
+    RangoIncremento(3000, 6500, 0.35, 0.45, 0.58),
 ]
 
 # Catálogo Premium (marcar_premium=true)
 TABLA_INCREMENTOS_PREMIUM = [
-    RangoIncremento(0,    199,  0.43, 0.49, 0.65),
-    RangoIncremento(200,  399,  0.44, 0.50, 0.68),
-    RangoIncremento(400,  599,  0.44, 0.50, 0.68),
-    RangoIncremento(600,  799,  0.44, 0.50, 0.72),
-    RangoIncremento(800,  999,  0.44, 0.50, 0.72),
-    RangoIncremento(1000, 1199, 0.44, 0.50, 0.72),
-    RangoIncremento(1200, 1399, 0.44, 0.50, 0.70),
-    RangoIncremento(1400, 1599, 0.44, 0.50, 0.70),
-    RangoIncremento(1600, 1799, 0.44, 0.50, 0.70),
-    RangoIncremento(1800, 1999, 0.44, 0.50, 0.68),
-    RangoIncremento(2000, 2999, 0.44, 0.50, 0.66),
-    RangoIncremento(3000, 6500, 0.44, 0.50, 0.67),
+    RangoIncremento(0,    199,  0.31, 0.42, 0.58),
+    RangoIncremento(200,  399,  0.31, 0.42, 0.58),
+    RangoIncremento(400,  599,  0.31, 0.42, 0.58),
+    RangoIncremento(600,  799,  0.31, 0.43, 0.59),
+    RangoIncremento(800,  999,  0.31, 0.43, 0.59),
+    RangoIncremento(1000, 1199, 0.32, 0.44, 0.60),
+    RangoIncremento(1200, 1399, 0.32, 0.44, 0.62),
+    RangoIncremento(1400, 1599, 0.32, 0.44, 0.62),
+    RangoIncremento(1600, 1799, 0.32, 0.44, 0.63),
+    RangoIncremento(1800, 1999, 0.32, 0.44, 0.63),
+    RangoIncremento(2000, 2999, 0.33, 0.45, 0.63),
+    RangoIncremento(3000, 6500, 0.34, 0.46, 0.63),
 ]
 
 

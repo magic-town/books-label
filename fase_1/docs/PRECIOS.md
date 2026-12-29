@@ -31,9 +31,9 @@ Cada renglón de una tabla de incrementos tiene cinco columnas: `desde`, `hasta`
 
 | Columna de la tabla | Price Shoes | Pakar | Ejemplo Pakar Estándar, socio $99 |
 |---|---|---|---|
-| Tercera | `contado_antes` | `contado_completo` | 99 × 1.40 → **$140** |
-| Cuarta | `contado_despues` | `contado_al_recibir` | 99 × 1.48 → **$150** |
-| Quinta | `precio_venta` | `precio_en_pagos` | 99 × 1.65 → **$160** |
+| Tercera | `contado_antes` | `contado_completo` | 99 × 1.32 → **$130** |
+| Cuarta | `contado_despues` | `contado_al_recibir` | 99 × 1.41 → **$140** |
+| Quinta | `precio_venta` | `precio_en_pagos` | 99 × 1.52 → **$150** |
 
 **La etiqueta que se imprime en el catálogo es la quinta columna.** Es la que se escribe en `fase_2/precios/<lista>.xlsx` como `precio_venta`.
 
@@ -86,7 +86,7 @@ Con los mismos datos, el panel debe dar el mismo JSON que esos dos archivos. Si 
 
 ## Particularidades de Pakar
 
-- **`2 PAGOS` ya no se usa.** Hasta diciembre de 2026 era la base del cálculo, con el nombre `precio_base`. Es el precio que sugiere Pakar: más o menos 40 % arriba del precio socio, y hasta 70 % en algunos accesorios. Nuestra tercera columna se le parece, pero la decide la tabla.
+- **`2 PAGOS` ya no se usa.** Hasta diciembre de 2026 era la base del cálculo, con el nombre `precio_base`. Es el precio que sugiere Pakar: más o menos 40 % arriba del precio socio, y hasta 70 % en algunos accesorios. Nuestra tercera columna no depende de él: la decide la tabla.
 - **Varias tablas por página.** Al final de algunas listas viene "Última actualización de nuestros proveedores", con otro acomodo de columnas. El script se recalibra con cada encabezado `PÁG.` y solo lee las tablas que traen `CLAVE`.
 - **Cancelados.** Los productos con `CANCELADO` en lugar de clave se omiten; el log dice cuántos fueron.
 
