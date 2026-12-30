@@ -4,14 +4,14 @@
 
   "proveedor": "PS",
 
-  "catalogo": "Pijamas",
+  "catalogo": "Kids-Todo-En-Uno",
   "temporada": "OI26",
-  "version": "2da dic",
+  "version": "2da-dic",
 
   "marcar_importados": false,
 
-  "pdf_input": "lista_cruda/lista_pijamas_oi26.pdf",
-  "excel_output": "precios/lista_pijamas_oi26.xlsx",
+  "pdf_input": "lista_cruda/lista_kids_todo_en_uno.pdf",
+  "excel_output": "precios/lista_kids_todo_en_uno_oi26.xlsx",
 
   "encoding_offset": 29,
   "tolerancia_x": 15,
