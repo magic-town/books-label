@@ -25,7 +25,10 @@
         "pv27":  { "etiqueta": "pv-2027",   "texto": "Primavera-Verano 2027" },
         "premium":    { "etiqueta": "oi-2026", "texto": "Premium" },
         "importados": { "etiqueta": "oi-2026", "texto": "Importados" },
-        "sportbrands": { "etiqueta": "oi-2026", "texto": "Sportbrands" }
+        "sportbrands": { "etiqueta": "oi-2026", "texto": "Sportbrands" },
+        "kid_&_escolar":      { "etiqueta": "oi-2026", "texto": "Kids & Escolar" },
+        "infantil":           { "etiqueta": "oi-2026", "texto": "Infantil" },
+        "boys_girls_escolar": { "etiqueta": "oi-2026", "texto": "Boys, Girls, Escolar" }
     },
 
     "ancho_portada": 600
