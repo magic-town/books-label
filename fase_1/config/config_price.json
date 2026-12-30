@@ -4,14 +4,14 @@
 
   "proveedor": "PS",
 
-  "catalogo": "Ofertas Licencias",
+  "catalogo": "Pijamas",
   "temporada": "OI26",
   "version": "2da dic",
 
   "marcar_importados": false,
 
-  "pdf_input": "lista_cruda/lista_ofertas_licencias_oi26.pdf",
-  "excel_output": "precios/lista_ofertas_licencias_oi26.xlsx",
+  "pdf_input": "lista_cruda/lista_pijamas_oi26.pdf",
+  "excel_output": "precios/lista_pijamas_oi26.xlsx",
 
   "encoding_offset": 29,
   "tolerancia_x": 15,
@@ -25,4 +25,3 @@
   "col_claves": "Claves",
   "col_modelo": "Modelo"
 }
-
